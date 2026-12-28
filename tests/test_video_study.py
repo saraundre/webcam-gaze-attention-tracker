@@ -7,6 +7,7 @@ import numpy as np
 from gaze.calibration import fit
 from video_study import analyse as A
 from video_study import study as S
+from video_study.click_check import task_clicks
 
 WEIGHTS = np.array([[-0.25, 0.0], [0.0, 0.2], [0.0, -0.1], [0.1, 0.0], [0.0, 0.1]])
 
@@ -119,6 +120,20 @@ class VideoStudyTests(unittest.TestCase):
         result = S.over_people({"a": [0.0, 0.0, 0.0, 0.0], "b": [1.0]})
         np.testing.assert_allclose(result["mean"], 0.5, atol=1e-9)
         self.assertEqual(result["people"], 2)
+
+    def test_only_separate_clicks_in_the_tasks_count(self):
+        def click(ms, x, page):
+            return dict(type="mouseclick", epoch=ms, screenX=x, screenY=100, webpage=f"/study/{page}.htm")
+
+        log = [
+            click(1000, 500, "tooth_abscess_instructions"),
+            click(5000, 500, "tooth_abscess"),
+            click(5300, 505, "tooth_abscess"),  # a double click
+            click(5600, 900, "tooth_abscess"),
+            click(9000, 900, "tooth_abscess_writing"),
+        ]
+        kept = task_clicks(log, np.array([1000, 1000]), np.array([50, 30]))
+        np.testing.assert_allclose(kept[:, 0], [5.0, 5.6, 9.0])
 
     def test_the_model_recovers_the_simulated_gaze(self):
         p = simulated_person()

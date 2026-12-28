@@ -197,3 +197,11 @@ dropped if one of these fails:
 - at least 10 of the 13 people have 5 or more clicks that count;
 - the median distance between gaze and click, taken per person and then over people, is at most 3 cm;
 - the average sideways offset between gaze and click over people is at most 1 cm.
+
+**Result of the check: not passed, question 7 dropped.** With the window chosen by the rule (0.8 to 0.2
+seconds before the click), all 13 people had 5 or more clicks (10 to 63) and the median distance between
+gaze and click was 2.0 cm. The gaze was on average 1.04 cm to the left of the click, just over the limit
+of 1 cm. Two of the other windows would have passed this limit, but the rule does not choose them. The
+clicks of the 33 people were not opened and no webcam estimate was compared with a click, so this says
+nothing about whether clicks would repair the shares. A later study would have to allow for people looking
+to the left of what they click. Numbers: `results/click_check.json`, code: `video_study/click_check.py`.
