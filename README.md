@@ -135,9 +135,17 @@ evaluation/
   tuning.py         choices made on five people
   evaluate.py       results on the other ten
   figures.py        figures
-tests/              35 tests on simulated faces and simulated gaze
+video_study/
+  dataset.py        reads Eye of the Typer and runs the face model once
+  analyse.py        shares of time, plausible calibrations, error bars
+  study.py          choices on the first group, one run on the others
+  extra.py          analyses made after the results were known
+  click_check.py    where people look just before a click
+  figures.py        figures of the paper
+tests/              50 tests on simulated faces and simulated gaze
 results/            all numbers quoted here, as JSON
 docs/               report and evaluation plan
+paper/              the looking-time study: paper and plan
 ```
 
 ## Tests
