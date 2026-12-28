@@ -8,7 +8,7 @@ December 2026
 
 Webcam eye tracking is often used to say what share of the time a person looked at one part of a page. Its accuracy is reported in centimetres or degrees, which does not tell a reader how far off such a share is. We compared the two directly. In a public dataset, 51 people read search results and wrote answers while a webcam and an infrared eye tracker recorded them at the same time. We fixed our choices on 15 people before we analysed the others; 33 of the other 36 had usable data (214 stretches of reading or writing, 321 minutes in all).
 
-The webcam's share of time in the left half of the screen was off by 8.4 percentage points on average (95% interval 5.5 to 11.7), and in the top half by 21.4 points (17.0 to 26.0). The errors were uneven: for the left half the median person was off by 4.9 points, and four people were off by 25 to 39. More than half of the average left error was a sideways shift that a person kept through the session. Recording for longer removed only part of the error: from 10 to 320 seconds it fell by 1.9 points, about a quarter, in the 23 people with enough data. A 95% error bar that treats every gaze point as a new error was far too narrow and missed the eye tracker's value in 154 of 214 cases. A bar of 26 points in each direction for everybody missed 18, and 17 of these came from the four people with very large errors.
+The webcam's share of time in the left half of the screen was off by 8.4 percentage points on average (95% interval 5.5 to 11.7), and in the top half by 21.4 points (17.0 to 26.0). The errors were uneven: for the left half the median person was off by 4.9 points, and four people were off by 25 to 39. More than half of the average left error was a sideways shift that a person kept through the session; without those four people it was about two fifths. Recording for longer removed only part of the error: from 10 to 320 seconds it fell by 1.9 points, about a quarter, in the 23 people with enough data. A 95% error bar that treats every gaze point as a new error was far too narrow and missed the eye tracker's value in 154 of 214 cases. A bar of 26 points in each direction for everybody missed 18, and 17 of these came from the four people with very large errors.
 
 Two possible remedies did not clearly help. We could not show that the calibration tells whose error will be large. Showing the calibration dots again at the end changed the average error by -0.8 points (-2.3 to 0.7). There is room for a better repair: when each person's shift was taken away with the help of the eye tracker, the error fell to 3.7 points. Dwell time from a webcam should be reported with an error bar for the session, and a long recording should not be taken as a sign of a precise one.
 
@@ -109,7 +109,7 @@ From moment to moment the webcam followed the eye tracker closely across the scr
 
 For the left half we could not show that the webcam beats the average of other people, neither overall nor in reading or writing alone. The few large errors weigh heavily here: for 24 of the 33 people the webcam was the closer of the two.† It clearly beats an equal split of the time, by 18.4 points (14.2 to 22.6). It also carries information about the person. Within each of the eight tasks, people with a larger left share on the eye tracker also tended to have a larger one on the webcam (rank correlations from 0.53 to 0.89).† For the top half the webcam was only just better than the average of other people, and in the first group it was not better at all (1.3 points worse, from 6.2 better to 9.6 worse).
 
-The distance between the estimated and the true point grew during the session, as others found with this dataset [10, 18]. It was 4.4 cm (3.9 to 5.0) for dots left out of the calibration at the start and 5.9 cm (5.0 to 6.9) for the dots at the end.† Measured against the eye tracker, as others did, the error during the dots at the end was 6.3 cm (5.4 to 7.2). The authors of the dataset report 12.2 cm for the program WebGazer in the same part of the session [10], and a newer method reached 8.7 cm [18]. The people included and the way of averaging differ, so this comparison is rough. It suggests that the method used here is not an unusually poor one.
+The distance between the estimated and the true point grew during the session, as others found with this dataset [10, 18]. It was 4.4 cm (3.9 to 5.0) for dots left out of the calibration at the start and 5.9 cm (5.0 to 6.9) for the dots at the end.† Measured against the eye tracker, the error during the dots at the end was 6.3 cm (5.4 to 7.2). The authors of the dataset report 12.2 cm for the program WebGazer in the same part of the session [10]. The people included, the correction of the time stamps and the way of averaging differ, so this comparison is rough. It suggests that the method used here is not an unusually poor one.
 
 ![Share of time by eye tracker and webcam](../figures/dwell_agreement.png)
 
@@ -172,7 +172,7 @@ Twenty-nine people had dots at both ends. With the calibration fitted on both se
 
 *Figure 4. Error of the shares with the dots at the start only, and with both sets. Grey lines are people. Blue is their average with its 95% interval.*
 
-Twenty of the 29 people gained, most of them a little, and one lost 13 points. The shift seen on the dots at the end was only partly the shift during the tasks (r = 0.45, 0.12 to 0.69, for the sideways offset at the middle of the screen, and 0.38, 0.00 to 0.69, for the average sideways shift).†
+Twenty of the 29 people gained, most of them a little, and one lost 13 points.† The shift seen on the dots at the end was only partly the shift during the tasks (r = 0.45, 0.12 to 0.69, for the sideways offset at the middle of the screen, and 0.38, 0.00 to 0.69, for the average sideways shift).†
 
 The second set of dots may be more useful for the error bar than for the share. With both sets, the personal, scaled bar beat a one-size bar on the left half (score 27 lower, 8 to 55 lower), and the predicted and the actual error of a person were related (rank correlation 0.64, 0.29 to 0.87†). This was not one of the main comparisons. The bar was compared only with the one-size bar, so it is open whether the person's dots or the places the person looked at made the difference. The misses on the dots alone were again only loosely related to the error (0.31, -0.12 to 0.66).† It needs a test on new people.
 
@@ -182,7 +182,7 @@ The first group had looked more promising. In its twelve people with dots at bot
 
 ### 4.7 Time off the screen
 
-The analysis covers the moments in which the eye tracker found the gaze on the screen. During 13% of the webcam's time in the tasks (9 to 19) it did not, because the person looked away, for example at the keyboard, or because the eye tracker lost the eyes. The webcam still gave a gaze point, mostly in the lower half (76% of that time). A user without an eye tracker cannot see this, and it can add to the errors above.
+The analysis covers the moments in which the eye tracker found the gaze on the screen. During 13% of the webcam's time in the tasks (9 to 19) it did not, because the person looked away, for example at the keyboard, or because the eye tracker lost the eyes. The webcam still gave a gaze point, mostly in the lower half (76% of that time).† A user without an eye tracker cannot see this, and it can add to the errors above.
 
 ### 4.8 What rests on four people
 
@@ -218,7 +218,7 @@ The repair by targets brought no clear gain here, and this needs care. Kosel and
 
 ## 6. Conclusion
 
-A webcam can follow the gaze well from moment to moment and still get the dwell time wrong, because a sideways shift stays with the person through the session. More recording removes only the smaller part of this error, and in these data neither the calibration nor one more round of dots at the end was a clear remedy. An honest error bar for a webcam's dwell time has to treat the shift as one error for the whole session.
+A webcam can follow the gaze well from moment to moment and still get the dwell time wrong, because a sideways shift stays with the person through the session. For most people the shift was small, and for four of 33 it was large enough to spoil the result. More recording removes only the smaller part of this error, and in these data neither the calibration nor one more round of dots at the end was a clear remedy. An honest error bar for a webcam's dwell time has to treat the shift as one error for the whole session.
 
 ## Data and code
 
