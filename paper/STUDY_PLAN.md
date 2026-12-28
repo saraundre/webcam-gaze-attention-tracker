@@ -108,6 +108,15 @@ nature of the error, a longer stretch would help. If the session shares one erro
 and the correlation over people within each task. This tells whether a group average is safer than the
 number of one person.
 
+**Question 6. Do the dots at the end repair the shares?** Kosel et al. (2026, preprint) compared webcam and
+infrared recordings made in separate sessions, found that offsets of the person limit the webcam, and
+named a correction with known targets as untested. Here both trackers ran at once and the nine dots came
+back about 20 minutes later. The webcam's error on those dots, whose places are known without any eye
+tracker, is used in one of three ways: subtract its average from all estimates, subtract it gradually
+with the time since the start, or fit the calibration on both sets of dots. One of the three is chosen on
+the fifteen people. Outcome: the error of the shares with the dots at the end minus the error without
+them, on the 36 people. This addition was written after the fifteen people's first three had been seen.
+
 **Eye tracker's own error.** It is checked at the clicks of the start test, which everybody has, and on
 the dots at the end where their positions were saved. A person is left out when the median distance is
 more than 3 cm in either check.
