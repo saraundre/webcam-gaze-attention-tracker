@@ -8,8 +8,10 @@ average (95% interval 4.5 to 5.7), or 5.6 degrees. Always answering the same poi
 correct half of the screen is named in 86% of pictures for left and right, and in 74% for top and
 bottom.
 
-That supports questions such as "how long did the person look at the left panel?" It does not
-support questions about single words, buttons or lines of text.
+That supports rough questions such as "did the person look mostly at the left panel?" It does not
+support questions about single words, buttons or lines of text. A second study compared looking times
+with an infrared eye tracker: the share of time in the left half was off by 8 percentage points on
+average and in the top half by 21 ([paper](../paper/paper.pdf)).
 
 ## 1. The question
 

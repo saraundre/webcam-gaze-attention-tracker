@@ -163,3 +163,14 @@ people (dots, pieces, eye tracker's error) and no webcam estimate. The people le
 was off during the tasks), P_55 (every task shorter than 20 seconds) and P_61 (eye tracker off by 7.9 cm on
 the dots at the end). That leaves 33 people. Four of them have no usable dots at the end (P_37, P_39, P_51,
 P_63), so question 6 rests on 29 people. Two of the 29 have fewer than nine (P_14 eight, P_35 seven).
+
+## After the run, 28 December 2026
+
+- The test step was run a second time to add the missing degrees for two people without a recorded viewing
+  distance. All other results were identical.
+- A check of the code after the run found an error in the dots at the end. In the file of P_14 the log of
+  the dots has a gap of 3 seconds, so the window of one dot also held frames of the next. Windows now end
+  3 seconds after a dot appeared. The same rule was applied to the first group, and the locked choices did
+  not change. Question 6 changed from 0.1 (-2.0 to 2.7) to -0.8 (-2.3 to 0.7) percentage points. No other
+  result changed. Both versions are in the project's version history.
+- All analyses in `video_study/extra.py` were made after the results were known.

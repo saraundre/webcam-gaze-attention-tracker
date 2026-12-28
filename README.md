@@ -15,6 +15,13 @@ pictures.
 
 Small dots are people. The large dot is their average and the line its 95% interval.
 
+**How far the times can be trusted.** On a second dataset, 33 people read and wrote while a webcam and an
+infrared eye tracker recorded them together. The webcam's share of time in the left half of the screen
+was off by 8 percentage points on average, and in the top half by 21. Most of the left and right error
+is a shift that stays with the person for the session, so a longer recording removes only part of it.
+Compare areas side by side, and allow about 26 points in each direction for one person. The study is in
+[paper/paper.pdf](paper/paper.pdf).
+
 ## How it works
 
 ```mermaid

@@ -8,13 +8,41 @@
   },
   "shift_sd_between_people_cm": 2.595725372355172,
   "end_dots_and_task_shift": {
-   "value": 0.37755521233138345,
-   "low": 0.014650807390155026,
-   "high": 0.6788456273652141,
+   "value": 0.37778947538961705,
+   "low": -0.0015315295935272402,
+   "high": 0.6885451032607147,
    "people": 29
   },
-  "mean_size_end_dots_cm": 2.371982202489799,
-  "mean_size_tasks_cm": 2.0741719849944813
+  "mean_size_end_dots_cm": 2.275263422083116,
+  "mean_size_tasks_cm": 2.0741719849944813,
+  "offset_at_the_middle": {
+   "pieces": 164,
+   "slope": {
+    "mean": 0.8164496335800682,
+    "low": 0.7667038926326253,
+    "high": 0.8632304056730637,
+    "people": 32
+   },
+   "size": {
+    "mean": 0.04380594790115693,
+    "low": 0.032804395158172565,
+    "high": 0.0558642526600011,
+    "people": 32
+   },
+   "repeatability": {
+    "value": 0.724366932555686,
+    "low": 0.5251913306281353,
+    "high": 0.8460318542579162,
+    "people": 32
+   },
+   "end_dots_and_tasks": {
+    "value": 0.4465200417666335,
+    "low": 0.12034390890774845,
+    "high": 0.6941451921541215,
+    "people": 28
+   },
+   "correlation_with_error_of_left_share": -0.8371434242728178
+  }
  },
  "down": {
   "repeatability_of_shift": {
@@ -25,13 +53,40 @@
   },
   "shift_sd_between_people_cm": 3.238454345974068,
   "end_dots_and_task_shift": {
-   "value": -0.06963066542162161,
-   "low": -0.53464982381713,
-   "high": 0.6254675792063703,
+   "value": -0.07511913168789294,
+   "low": -0.5437130232328157,
+   "high": 0.6232196950353853,
    "people": 29
   },
-  "mean_size_end_dots_cm": 1.99693554713484,
-  "mean_size_tasks_cm": 2.344978211116354
+  "mean_size_end_dots_cm": 1.9820270276024015,
+  "mean_size_tasks_cm": 2.344978211116354,
+  "offset_at_the_middle": {
+   "pieces": 155,
+   "slope": {
+    "mean": 0.7567092357228885,
+    "low": 0.6842152004551552,
+    "high": 0.828750642827745,
+    "people": 32
+   },
+   "size": {
+    "mean": 0.08987557647952849,
+    "low": 0.06690780372535199,
+    "high": 0.11653477379424343,
+    "people": 32
+   },
+   "repeatability": {
+    "value": 0.7220769520470603,
+    "low": 0.508435450068405,
+    "high": 0.8370267471137266,
+    "people": 31
+   },
+   "end_dots_and_tasks": {
+    "value": 0.2909913531102546,
+    "low": -0.20124335109279676,
+    "high": 0.7376449143395304,
+    "people": 28
+   }
+  }
  },
  "minutes_between_dot_tests": {
   "median": 17.3689333319664,
@@ -56,6 +111,136 @@
    "low": 0.16663390527869756,
    "high": 0.32978230772503686,
    "people": 33
+  }
+ },
+ "shift": {
+  "error_after_removing_the_shift_of_the_other_pieces": {
+   "left": {
+    "mean": 0.036975526639261354,
+    "low": 0.03003832816816541,
+    "high": 0.04452218499673471,
+    "people": 33
+   },
+   "top": {
+    "mean": 0.15951559016403988,
+    "low": 0.1316930949577026,
+    "high": 0.1895961197974661,
+    "people": 33
+   }
+  },
+  "range_within_a_person_cm": {
+   "across": 3.0993265073146805,
+   "down": 3.5722379779732205
+  },
+  "shift_common_to_all_people_cm": {
+   "across": {
+    "mean": 1.488802614727142,
+    "low": 0.6736313201494132,
+    "high": 2.386766282808387,
+    "people": 33
+   },
+   "down": {
+    "mean": 0.5297105314208213,
+    "low": -0.6342559064066086,
+    "high": 1.5306240097833586,
+    "people": 33
+   }
+  },
+  "signed_error_without_the_common_shift": {
+   "left": {
+    "mean": 0.001657462489534437,
+    "low": -0.03352759225927302,
+    "high": 0.0336954843543085,
+    "people": 33
+   },
+   "top": {
+    "mean": 0.011896150448099463,
+    "low": -0.06391025514739439,
+    "high": 0.09376240246480075,
+    "people": 33
+   }
+  },
+  "signed_error_by_true_share": {
+   "left": {
+    "low": {
+     "mean": 0.011882411705625703,
+     "low": -0.0188289804367555,
+     "high": 0.05029148045002606,
+     "people": 10
+    },
+    "high": {
+     "mean": -0.05578873648243442,
+     "low": -0.09318075245518895,
+     "high": -0.02455336367013667,
+     "people": 31
+    }
+   },
+   "top": {
+    "low": {
+     "mean": 0.09155941688231456,
+     "low": 0.013660911863285184,
+     "high": 0.17524265493200392,
+     "people": 29
+    },
+    "high": {
+     "mean": -0.16447590157461445,
+     "low": -0.23897423757297698,
+     "high": -0.0973303385821916,
+     "people": 23
+    }
+   }
+  },
+  "error_by_length_without_the_shift": {
+   "10": {
+    "mean": 0.05464969471284757,
+    "low": 0.04403044707607169,
+    "high": 0.06746426369185968,
+    "people": 23
+   },
+   "20": {
+    "mean": 0.049702339389029265,
+    "low": 0.03964127306230397,
+    "high": 0.06247671898902644,
+    "people": 23
+   },
+   "40": {
+    "mean": 0.04509393448695017,
+    "low": 0.035323019145559804,
+    "high": 0.05833884820922552,
+    "people": 23
+   },
+   "80": {
+    "mean": 0.03830804134258136,
+    "low": 0.028950103045904257,
+    "high": 0.052048160543312835,
+    "people": 23
+   },
+   "160": {
+    "mean": 0.031627535033952006,
+    "low": 0.022512378363031074,
+    "high": 0.04542219443363225,
+    "people": 23
+   },
+   "320": {
+    "mean": 0.025195304033008552,
+    "low": 0.015252091715160976,
+    "high": 0.041352206973776263,
+    "people": 23
+   }
+  },
+  "distance_from_known_dots_cm": {
+   "left_out_dots_at_the_start": {
+    "mean": 4.385487486381108,
+    "low": 3.86346936931706,
+    "high": 4.957585331542058,
+    "people": 33
+   },
+   "dots_at_the_end": {
+    "mean": 5.934829353666762,
+    "low": 5.049516935790559,
+    "high": 6.936452026292947,
+    "people": 29
+   }
   }
  },
  "longest_minus_shortest_stretch": {
@@ -107,6 +292,86 @@
   "0.9": 0.21515523682793825,
   "0.95": 0.3510971620122009
  },
+ "points_bar_centred_on_the_webcam": {
+  "left": {
+   "miss": 129,
+   "of": 214,
+   "covered": {
+    "mean": 0.4142496392496392,
+    "low": 0.3255032467532467,
+    "high": 0.5084054834054834,
+    "people": 33
+   },
+   "score": 2.5397361551932987,
+   "own_estimate_outside": 56
+  },
+  "top": {
+   "miss": 183,
+   "of": 214,
+   "covered": {
+    "mean": 0.15,
+    "low": 0.09130501443001443,
+    "high": 0.21277056277056278,
+    "people": 33
+   },
+   "score": 7.184140141369442,
+   "own_estimate_outside": 156
+  }
+ },
+ "rank_correlation_by_task": {
+  "left": {
+   "benefits_of_running reading": 0.79,
+   "benefits_of_running writing": 0.65,
+   "educational_advantages_of_social_networking_sites reading": 0.76,
+   "educational_advantages_of_social_networking_sites writing": 0.53,
+   "tooth_abscess reading": 0.89,
+   "tooth_abscess writing": 0.54,
+   "where_to_find_morel_mushrooms reading": 0.62,
+   "where_to_find_morel_mushrooms writing": 0.57
+  },
+  "top": {
+   "benefits_of_running reading": 0.75,
+   "benefits_of_running writing": 0.63,
+   "educational_advantages_of_social_networking_sites reading": 0.51,
+   "educational_advantages_of_social_networking_sites writing": 0.58,
+   "tooth_abscess reading": 0.67,
+   "tooth_abscess writing": 0.59,
+   "where_to_find_morel_mushrooms reading": 0.54,
+   "where_to_find_morel_mushrooms writing": 0.63
+  }
+ },
+ "both_sets_predicted_and_actual_error": {
+  "value": 0.6364532019704431,
+  "low": 0.29437542835511266,
+  "high": 0.8690123204250672,
+  "people": 29
+ },
+ "signs_of_a_large_left_error_with_both_sets": {
+  "left-out dots, start only": {
+   "value": 0.2788177339901477,
+   "low": -0.10032634700799782,
+   "high": 0.5768856363606876,
+   "people": 29
+  },
+  "left-out dots, both sets": {
+   "value": 0.3068965517241379,
+   "low": -0.1238581448440391,
+   "high": 0.6648575857647783,
+   "people": 29
+  },
+  "average shift at the end": {
+   "value": 0.125615763546798,
+   "low": -0.2618170580964154,
+   "high": 0.5186795624964041,
+   "people": 29
+  },
+  "distance at the end": {
+   "value": 0.30049261083743833,
+   "low": -0.12047788952010678,
+   "high": 0.6637652407674003,
+   "people": 29
+  }
+ },
  "true_share": {
   "left": 0.7572743802154241,
   "top": 0.6256512756745395
@@ -117,14 +382,14 @@
    -8.4,
    -5.2,
    -3.5,
-   -2.9,
+   -2.8,
    -2.8,
    -2.7,
    -2.0,
    -1.7,
    -1.5,
    -1.4,
-   -1.4,
+   -1.3,
    -1.2,
    -1.0,
    -0.8,
@@ -134,40 +399,40 @@
    -0.3,
    -0.2,
    0.0,
+   0.4,
    0.9,
    1.0,
    1.1,
-   1.6,
+   3.2,
    3.5,
    4.0,
-   13.0,
-   27.4
+   13.0
   ],
   "top": [
-   -17.4,
-   -16.8,
-   -10.6,
+   -17.7,
+   -17.2,
+   -10.8,
    -9.8,
-   -9.7,
-   -7.6,
+   -9.8,
+   -6.9,
    -6.3,
    -5.2,
    -4.5,
    -4.4,
    -3.7,
-   -1.5,
+   -1.4,
    -0.9,
    -0.7,
    -0.4,
    -0.4,
-   -0.2,
+   -0.1,
    0.2,
    0.2,
    0.5,
    0.5,
    1.5,
-   1.9,
-   2.3,
+   1.8,
+   2.2,
    3.2,
    4.5,
    5.6,

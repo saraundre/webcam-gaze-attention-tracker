@@ -102,6 +102,19 @@ class VideoStudyTests(unittest.TestCase):
         self.assertLess(abs(piece["both"]["left"]["webcam"] - piece["left"]["truth"]), 0.75 * miss)
         self.assertLess(abs(piece["shifted"]["left"] - piece["left"]["truth"]), 0.3 * miss)
 
+    def test_a_gap_in_the_log_does_not_mix_two_dots(self):
+        p = simulated_person()
+        t = np.arange(90) / 10
+        shown = np.repeat(p.dots[:3], 30, axis=0)
+        p.times, p.task = t, np.array(["dot_test_final"] * 90)
+        p.features = np.repeat([[1.0], [2.0], [3.0]], 30, axis=0) * np.ones(5)
+        logged = (t < 3.0) | (t >= 5.5)  # the log misses the start of the second dot
+        p.final = np.c_[t, shown][logged]
+        rows, targets = A.end_points(p)
+        # the second dot was logged for half a second only, too short to use
+        np.testing.assert_allclose(targets, p.dots[[0, 2]])
+        self.assertEqual([rows[0][0], rows[1][0]], [1.0, 3.0])
+
     def test_person_is_the_unit(self):
         result = S.over_people({"a": [0.0, 0.0, 0.0, 0.0], "b": [1.0]})
         np.testing.assert_allclose(result["mean"], 0.5, atol=1e-9)

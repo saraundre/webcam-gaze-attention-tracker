@@ -43,11 +43,16 @@ def _label(axis, title, x=None, y=None) -> None:
         axis.set_ylabel(y, fontsize=9.5, color=SOFT)
 
 
-def stretches(result: dict, path: Path) -> None:
-    data = result["stretches_same_people"]
+def stretches(result: dict, extra: dict | None, path: Path) -> None:
+    data = {k: dict(v) for k, v in result["stretches_same_people"].items()}
+    lines = [("measured", MAIN, "Measured"), ("mixed", REST, "Lasting shift removed, moments shuffled")]
+    if extra:
+        for k, v in extra["shift"]["error_by_length_without_the_shift"].items():
+            data[k]["still"] = v
+        lines.insert(1, ("still", WARM, "Lasting shift removed"))
     x = [int(k) for k in data]
     figure, axis = plt.subplots(figsize=(6.2, 3.5))
-    for key, colour, label in (("measured", MAIN, "Measured"), ("mixed", REST, "Same scatter, no shared error")):
+    for key, colour, label in lines:
         mean, low, high = (100 * np.array([data[str(k)][key][v] for k in x]) for v in ("mean", "low", "high"))
         axis.fill_between(x, low, high, color=colour, alpha=0.15, lw=0)
         axis.plot(x, mean, color=colour, lw=2, marker="o", ms=6, mec="white", mew=1.5)
@@ -80,6 +85,7 @@ def agreement(people: list[dict], path: Path) -> None:
 
 
 def error_bars(people: list[dict], choices: dict, path: Path) -> None:
+    """The narrow bar is centred on the webcam's share here, so that only its width is judged."""
     kinds = (("new error at every point", "Errors treated as independent"), ("personal, scaled", "Errors shared by the session"))
     figure, axes = plt.subplots(1, 2, figsize=(7.6, 4.6), sharey=True)
     entries = [q["left"] for p in people for q in p["pieces"]]
@@ -88,6 +94,9 @@ def error_bars(people: list[dict], choices: dict, path: Path) -> None:
         missed = 0
         for y, e in enumerate(entries):
             bar = S.bars_of(e, choices["left"])[kind]
+            if kind == "new error at every point":
+                half = (bar[1] - bar[0]) / 2
+                bar = [e["webcam"] - half, e["webcam"] + half]
             low, high = max(bar[0] - S.TOLERANCE, 0), min(bar[1] + S.TOLERANCE, 1)
             holds = low <= e["truth"] <= high
             missed += not holds
@@ -141,7 +150,8 @@ def main() -> None:
     args.out.mkdir(parents=True, exist_ok=True)
     result = json.loads((S.RESULTS / f"dwell_{args.step}.json").read_text(encoding="utf-8"))
     people = json.loads((args.folder / f"rows_{args.step}.json").read_text(encoding="utf-8"))
-    stretches(result, args.out / "dwell_length.png")
+    extra = json.loads((S.RESULTS / "dwell_extra.json").read_text(encoding="utf-8")) if args.step == "test" else None
+    stretches(result, extra, args.out / "dwell_length.png")
     agreement(people, args.out / "dwell_agreement.png")
     error_bars(people, result["choices"], args.out / "dwell_error_bars.png")
     repair(people, result, args.out / "dwell_repair.png")

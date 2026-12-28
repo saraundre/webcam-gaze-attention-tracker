@@ -25,6 +25,7 @@ CLICK_RADIUS = 0.05  # a click belongs to a dot when it is this close, as a shar
 TOBII_HALF_WINDOW = 0.017  # eye-tracker samples within this many seconds of a frame are averaged
 SMALLEST_PIECE = 20.0  # seconds
 LONGEST_FRAME = 0.25
+DOT_SECONDS = 3.0  # how long each dot of the final test was shown
 
 
 @dataclass
@@ -94,12 +95,16 @@ def calibration_points(p: Person, window: tuple[float, float] = CLICK_WINDOW) ->
 
 
 def end_points(p: Person) -> tuple[np.ndarray, np.ndarray]:
-    """One row per dot of the final test: the median features from one second after it appeared."""
+    """One row per dot of the final test: the median features from one to three seconds after it appeared.
+
+    The log of the dots has gaps in a few recordings, so a dot can seem to stay
+    longer than it did. Frames after three seconds belong to the next dot.
+    """
     if not len(p.final):
         return np.empty((0, len(COLUMNS))), np.empty((0, 2))
     changed = np.any(np.diff(p.final[:, 1:], axis=0) != 0, axis=1)
     first = np.r_[0, np.flatnonzero(changed) + 1]
-    stop = np.r_[p.final[first[1:], 0], p.final[-1, 0]]
+    stop = np.minimum(np.r_[p.final[first[1:], 0], p.final[-1, 0]], p.final[first, 0] + DOT_SECONDS)
     rows, targets = [], []
     for k, until in zip(first, stop):
         use = (p.task == "dot_test_final") & (p.times >= p.final[k, 0] + 1) & (p.times <= until) & np.isfinite(p.features[:, 0])

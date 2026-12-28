@@ -34,9 +34,72 @@ def with_interval(values: list, statistic, seed: int = 0) -> dict:
     return dict(value=statistic(values), low=float(np.nanquantile(draws, 0.025)), high=float(np.nanquantile(draws, 0.975)), people=len(values))
 
 
+def line_at_the_middle(webcam: np.ndarray, truth: np.ndarray) -> tuple[float, float]:
+    """Slope of webcam on eye tracker, and the webcam's offset where the eye tracker is at the middle of the screen.
+
+    A calibration that pulls estimates towards the centre changes the slope. Only
+    the offset at the middle moves gaze points across the border of the halves.
+    """
+    slope, start = np.polyfit(truth, webcam, 1)
+    return float(slope), float(start + slope * 0.5 - 0.5)
+
+
 def correlation(pairs: list) -> float:
     a = np.array(pairs)
     return float(np.corrcoef(a.T)[0, 1]) if np.ptp(a[:, 0]) and np.ptp(a[:, 1]) else np.nan
+
+
+def shift_checks(folder: Path, people: list[dict]) -> dict:
+    """What is left of the error once a person's lasting shift is taken away, and whether people share a shift."""
+    kept = {h: {} for h in S.HALVES}
+    ranges, mean_shift, by_length, pull = {0: [], 1: []}, {0: {}, 1: {}}, {str(k): {} for k in S.STRETCHES}, {h: {"low": {}, "high": {}} for h in S.HALVES}
+    left_out, at_end, common, loaded = {}, {}, {}, []
+    for person in people:
+        p = A.load(folder, person["name"])
+        x, y = A.calibration_points(p)
+        model = fit(x, y, DEFAULT_FEATURES, DEFAULT_RIDGE)
+        end_x, end_y = A.end_points(p)
+        found = A.pieces(p)
+        left_out[p.name] = [float(np.linalg.norm(A.left_out_errors(x, y, DEFAULT_RIDGE) * p.screen_cm, axis=1).mean())]
+        if len(end_x) >= 7:
+            at_end[p.name] = [float(np.linalg.norm((model.predict(end_x) - end_y) * p.screen_cm, axis=1).mean())]
+        guess = [model.predict(p.features[q["rows"]]) for q in found]
+        truth, seconds = [p.tobii[q["rows"]] for q in found], [q["seconds"] for q in found]
+        shift = np.array([np.average(g - t, axis=0, weights=w) for g, t, w in zip(guess, truth, seconds)])
+        loaded.append((p, guess, truth, seconds, shift))
+        for a, h in enumerate(S.HALVES):
+            ranges[a].append(float(np.ptp(shift[:, a]) * p.screen_cm[a]))
+            mean_shift[a][p.name] = [float(shift[:, a].mean() * p.screen_cm[a])]
+            if len(found) > 1:
+                others = (shift[:, a].sum() - shift[:, a]) / (len(found) - 1)
+                kept[h][p.name] = [abs(A.share(g[:, a] - o, w, a) - A.share(t, w, a)) for g, t, w, o in zip(guess, truth, seconds, others)]
+            for g, t, w in zip(guess, truth, seconds):
+                true, miss = A.share(t, w, a), A.share(g, w, a) - A.share(t, w, a)
+                if true < 0.5:
+                    pull[h]["low"].setdefault(p.name, []).append(miss)
+                elif true > 0.8:
+                    pull[h]["high"].setdefault(p.name, []).append(miss)
+        rows, w = np.concatenate([q["rows"] for q in found]), np.concatenate(seconds)
+        order = np.argsort(p.times[rows], kind="stable")
+        g, t, w = np.concatenate(guess)[order, 0], np.concatenate(truth)[order, 0], w[order]
+        clock = np.cumsum(w)
+        if clock[-1] >= S.STRETCHES[-1]:
+            g = g - np.average(g - t, weights=w)
+            for length in S.STRETCHES:
+                number = (clock // length).astype(int)
+                by_length[str(length)][p.name] = [abs(np.average(g[number == k] < 0.5, weights=w[number == k]) - np.average(t[number == k] < 0.5, weights=w[number == k])) for k in range(int(clock[-1] // length))]
+    for a, h in enumerate(S.HALVES):
+        shared = np.mean([v[0] for v in mean_shift[a].values()])
+        common[h] = S.over_people({p.name: [A.share(g[:, a] - shared / p.screen_cm[a], w, a) - A.share(t, w, a) for g, t, w in zip(guess, truth, seconds)] for p, guess, truth, seconds, _ in loaded})
+    return dict(
+        error_after_removing_the_shift_of_the_other_pieces={h: S.over_people(v) for h, v in kept.items()},
+        range_within_a_person_cm={n: float(np.median(ranges[a])) for a, n in enumerate(("across", "down"))},
+        shift_common_to_all_people_cm={n: S.over_people(mean_shift[a]) for a, n in enumerate(("across", "down"))},
+        signed_error_without_the_common_shift=common,
+        signed_error_by_true_share={h: {k: S.over_people(v) for k, v in d.items() if len(v) > 4} for h, d in pull.items()},
+        error_by_length_without_the_shift={k: S.over_people(v) for k, v in by_length.items()},
+        distance_from_known_dots_cm=dict(left_out_dots_at_the_start=S.over_people(left_out), dots_at_the_end=S.over_people(at_end)),
+    )
 
 
 def main() -> None:
@@ -77,6 +140,7 @@ def main() -> None:
     result["minutes_between_dot_tests"] = dict(median=float(np.median(minutes)), low=float(min(minutes)), high=float(max(minutes)))
     result["webcam_time_without_gaze_on_screen"] = S.over_people(away)
     result["webcam_share_in_that_time"] = {half: S.over_people(v) for half, v in places.items()}
+    result["shift"] = shift_checks(folder, people)
     first, last = str(S.STRETCHES[0]), str(S.STRETCHES[-1])
     result["longest_minus_shortest_stretch"] = {
         k: S.over_people({p["name"]: [p["stretches"][last][i] - p["stretches"][first][i]] for p in people if last in p["stretches"]})
@@ -97,6 +161,62 @@ def main() -> None:
     result["moment_to_moment_correlation"] = {n: S.over_people({k: [float(v[a])] for k, v in follow.items()}) for a, n in enumerate(("across", "down"))}
     pieces = [abs(q["left"]["webcam"] - q["left"]["truth"]) for p in people for q in p["pieces"]]
     result["left_error_of_pieces"] = {str(k): float(np.quantile(pieces, k)) for k in (0.5, 0.9, 0.95)}
+    lines, errors, end_middle = {0: {}, 1: {}}, [], {0: {}, 1: {}}
+    for person in people:
+        p = A.load(folder, person["name"])
+        model = fit(*A.calibration_points(p), DEFAULT_FEATURES, DEFAULT_RIDGE)
+        end_x, end_y = A.end_points(p)
+        for q in A.pieces(p):
+            guess, truth = model.predict(p.features[q["rows"]]), p.tobii[q["rows"]]
+            for a in (0, 1):
+                if 0.05 <= A.share(truth, q["seconds"], a) <= 0.95:
+                    lines[a].setdefault(p.name, []).append(line_at_the_middle(guess[:, a], truth[:, a]))
+                    if a == 0:
+                        errors.append((lines[a][p.name][-1][1], A.share(guess, q["seconds"], 0) - A.share(truth, q["seconds"], 0)))
+        if len(end_x) >= 7:
+            for a in (0, 1):
+                end_middle[a][p.name] = line_at_the_middle(model.predict(end_x)[:, a], end_y[:, a])[1]
+    for a, name in enumerate(("across", "down")):
+        offsets = [np.array(v)[:, 1] for v in lines[a].values()]
+        result[name]["offset_at_the_middle"] = dict(
+            pieces=int(sum(len(v) for v in offsets)), slope=S.over_people({k: [t[0] for t in v] for k, v in lines[a].items()}),
+            size=S.over_people({k: [abs(t[1]) for t in v] for k, v in lines[a].items()}),
+            repeatability=with_interval([v for v in offsets if len(v) > 1], repeatability),
+            end_dots_and_tasks=with_interval([(end_middle[a][k], float(np.mean([t[1] for t in v]))) for k, v in lines[a].items() if k in end_middle[a]], correlation),
+        )
+    result["across"]["offset_at_the_middle"]["correlation_with_error_of_left_share"] = correlation(errors)
+    centred = {}
+    for h in S.HALVES:
+        rows = [(p["name"], q[h]) for p in people for q in p["pieces"]]
+        made = [(n, e["truth"], S.scores([e["webcam"] - (e["points"][1] - e["points"][0]) / 2, e["webcam"] + (e["points"][1] - e["points"][0]) / 2], e["truth"])) for n, e in rows]
+        per = {n: [m[2][1] for m in made if m[0] == n] for n, *_ in made}
+        centred[h] = dict(miss=int(sum(1 - m[2][1] for m in made)), of=len(made), covered=S.over_people(per),
+                          score=float(np.mean([np.mean([m[2][0] for m in made if m[0] == n]) for n in per])),
+                          own_estimate_outside=int(sum(not (e["points"][0] - S.TOLERANCE <= e["webcam"] <= e["points"][1] + S.TOLERANCE) for _, e in rows)))
+    result["points_bar_centred_on_the_webcam"] = centred
+    from scipy.stats import spearmanr
+    result["rank_correlation_by_task"] = {
+        h: {t: round(float(spearmanr(*np.array([(q[h]["webcam"], q[h]["truth"]) for p in people for q in p["pieces"] if q["task"] == t]).T)[0]), 2) for t in sorted({q["task"] for p in people for q in p["pieces"]})}
+        for h in S.HALVES
+    }
+    with_both = [p for p in people if "both" in p["pieces"][0]]
+    chosen = choices["both"]["left"]["personal"]
+    result["both_sets_predicted_and_actual_error"] = with_interval(
+        [(float(np.mean([q["both"]["left"]["factors"][chosen][2] for q in p["pieces"]])),
+          float(np.mean([abs(q["both"]["left"]["webcam"] - q["both"]["left"]["truth"]) for q in p["pieces"]]))) for p in with_both],
+        lambda pairs: float(spearmanr(*np.array(pairs).T)[0]),
+    )
+    signs = {"left-out dots, start only": [], "left-out dots, both sets": [], "average shift at the end": [], "distance at the end": []}
+    for person in with_both:
+        p = A.load(folder, person["name"])
+        x, y = A.calibration_points(p)
+        end_x, end_y = A.end_points(p)
+        actual = float(np.mean([abs(q["both"]["left"]["webcam"] - q["both"]["left"]["truth"]) for q in person["pieces"]]))
+        miss = fit(x, y, DEFAULT_FEATURES, DEFAULT_RIDGE).predict(end_x)[:, 0] - end_y[:, 0]
+        both_sets = A.left_out_errors(np.r_[x, end_x], np.r_[y, end_y], DEFAULT_RIDGE)[:, 0]
+        for key, value in zip(signs, (np.sqrt((A.left_out_errors(x, y, DEFAULT_RIDGE)[:, 0] ** 2).mean()), np.sqrt((both_sets**2).mean()), abs(miss.mean()), np.sqrt((miss**2).mean()))):
+            signs[key].append((float(value * p.screen_cm[0]), actual))
+    result["signs_of_a_large_left_error_with_both_sets"] = {k: with_interval(v, lambda pairs: float(spearmanr(*np.array(pairs).T)[0])) for k, v in signs.items()}
     share = {h: [np.mean([q[h]["truth"] for q in p["pieces"]]) for p in people] for h in S.HALVES}
     result["true_share"] = {h: float(np.mean(v)) for h, v in share.items()}
     change = {h: sorted(100 * np.mean([abs(q["both"][h]["webcam"] - q["both"][h]["truth"]) - abs(q[h]["webcam"] - q[h]["truth"]) for q in p["pieces"]]) for p in people if "both" in p["pieces"][0]) for h in S.HALVES}
