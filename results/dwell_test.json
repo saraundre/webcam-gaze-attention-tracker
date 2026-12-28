@@ -640,10 +640,10 @@
     "people": 33
    },
    "degrees": {
-    "mean": NaN,
-    "low": NaN,
-    "high": NaN,
-    "people": 33
+    "mean": 3.2158361354726264,
+    "low": 2.9614410419207307,
+    "high": 3.491078394101842,
+    "people": 31
    }
   },
   "dot_test_final": {
@@ -654,10 +654,10 @@
     "people": 31
    },
    "degrees": {
-    "mean": NaN,
-    "low": NaN,
-    "high": NaN,
-    "people": 31
+    "mean": 5.370049538543315,
+    "low": 4.778067004648603,
+    "high": 6.007101505710528,
+    "people": 29
    }
   }
  },

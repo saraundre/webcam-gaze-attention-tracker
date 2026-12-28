@@ -318,7 +318,7 @@ def summary(people: list[dict], choices: dict) -> dict:
     out["quarters"] = over_people({p["name"]: [np.abs(np.subtract(q["quarters"], q["quarters_truth"])).mean() for q in p["pieces"]] for p in people})
     out["error_cm"] = over_people({p["name"]: [q["error_cm"] for q in p["pieces"]] for p in people})
     out["dots"] = {
-        t: {u: over_people({p["name"]: [p["dot_tests"][t][i]] for p in people if p["dot_tests"][t]}) for i, u in enumerate(("cm", "degrees"))}
+        t: {u: over_people({p["name"]: [p["dot_tests"][t][i]] for p in people if p["dot_tests"][t] and np.isfinite(p["dot_tests"][t][i])}) for i, u in enumerate(("cm", "degrees"))}
         for t in ("dot_test", "dot_test_final")
     }
     out["stretches"] = {
