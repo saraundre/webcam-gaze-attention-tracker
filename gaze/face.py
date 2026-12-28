@@ -25,7 +25,10 @@ def fetch_model(path: Path = MODEL_PATH) -> Path:
     if not path.exists():
         path.parent.mkdir(parents=True, exist_ok=True)
         partial = path.with_suffix(".part")
-        urllib.request.urlretrieve(MODEL_URL, partial)
+        try:
+            urllib.request.urlretrieve(MODEL_URL, partial)
+        except OSError as error:
+            raise RuntimeError(f"could not download the face model from {MODEL_URL}: {error}") from error
         partial.replace(path)
     found = hashlib.sha256(path.read_bytes()).hexdigest()
     if found != MODEL_SHA256:
@@ -34,37 +37,35 @@ def fetch_model(path: Path = MODEL_PATH) -> Path:
 
 
 class FaceReader:
-    """Find one face in a picture. With `video=True` it follows the face between frames."""
+    """Find one face in a picture.
 
-    def __init__(self, model: Path = MODEL_PATH, video: bool = False):
+    Every picture is read on its own. MediaPipe also has a video mode, but it
+    smooths the points over time, so the irises lag behind the eyes, and it is
+    hardly faster. The accuracy in docs/REPORT.md was measured in this mode.
+    """
+
+    def __init__(self, model: Path = MODEL_PATH):
         import mediapipe as mp
         from mediapipe.tasks.python import BaseOptions, vision
 
         self._mp = mp
-        self._video = video
-        self._last_ms = -1
         self._model = vision.FaceLandmarker.create_from_options(
             vision.FaceLandmarkerOptions(
                 base_options=BaseOptions(model_asset_buffer=Path(fetch_model(model)).read_bytes()),
-                running_mode=vision.RunningMode.VIDEO if video else vision.RunningMode.IMAGE,
+                running_mode=vision.RunningMode.IMAGE,
                 num_faces=1,
                 output_facial_transformation_matrixes=True,
             )
         )
 
-    def read(self, picture_bgr: np.ndarray, seconds: float = 0.0) -> FaceFrame | None:
+    def read(self, picture_bgr: np.ndarray) -> FaceFrame | None:
         """Landmarks and head position, or None when no face is found."""
         height, width = picture_bgr.shape[:2]
         image = self._mp.Image(
             image_format=self._mp.ImageFormat.SRGB,
             data=cv2.cvtColor(picture_bgr, cv2.COLOR_BGR2RGB),
         )
-        if self._video:
-            # The model refuses a time stamp that does not move forward.
-            self._last_ms = max(self._last_ms + 1, int(round(seconds * 1000)))
-            result = self._model.detect_for_video(image, self._last_ms)
-        else:
-            result = self._model.detect(image)
+        result = self._model.detect(image)
         if not result.face_landmarks:
             return None
         points = np.array([(p.x * width, p.y * height) for p in result.face_landmarks[0]])

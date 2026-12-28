@@ -3,12 +3,13 @@
 ## Summary
 
 A webcam and a short calibration are enough to tell roughly where a person looks on a laptop screen.
-On ten people who were not used for any choice, the estimate is off by 5.1 cm on average (95%
-interval 4.5 to 5.7), or 5.6 degrees. Always answering the same point gives 9.4 cm. The correct half
-of the screen is named in 86% of pictures for left and right, and in 74% for top and bottom.
+On webcam pictures of ten people who were not used for any choice, the estimate is off by 5.1 cm on
+average (95% interval 4.5 to 5.7), or 5.6 degrees. Always answering the same point gives 9.4 cm. The
+correct half of the screen is named in 86% of pictures for left and right, and in 74% for top and
+bottom.
 
-That supports questions such as "how long did the person look at the left panel?" It does not support
-questions about single words, buttons or lines of text.
+That supports questions such as "how long did the person look at the left panel?" It does not
+support questions about single words, buttons or lines of text.
 
 ## 1. The question
 
@@ -33,12 +34,15 @@ The MediaPipe Face Landmarker returns 478 points on the face, including the cent
 | Yaw | head turned left or right, in degrees |
 | Pitch | head turned up or down, in degrees |
 
-The first three are divided by the width of the eye and averaged over both eyes. A person who leans
-back has smaller eyes in the picture, but the iris still sits at the same share of the eye's width.
+The first three are divided by the width of the eye and averaged over both eyes, so the size of the
+face in the picture and a sideways tilt of the head do not change them.
 Lid opening is useful because the upper lid follows the eye when it looks down.
 
 A frame counts as "eyes closed" when the lid opening is under 0.15 eye widths. Such frames give no
 gaze point.
+
+Every picture is read on its own. MediaPipe also offers a video mode that smooths the points over
+time, but the irises then lag behind the eyes.
 
 ### 2.2 Calibration
 
@@ -61,20 +65,20 @@ during calibration, its small tremor would be blown up into a strong signal.
 The gaze point is smoothed with a running median over five frames. The screen is divided into equal
 zones. A point up to 15% of the screen outside the edge counts for the nearest zone, because the
 estimate is not precise enough to say that such a point was off the screen. Points further out count
-as off screen.
+as off screen. The running median starts again after a blink or a lost face.
 
 Each frame stands for the time until the next one, at most a quarter of a second, so a camera that
 stops for a moment does not add attention. The program reports seconds, share, number of visits and
-longest visit for each zone (a blink ends a visit), and separately the time off screen, with closed eyes and without a
-visible face.
+longest visit for each zone (a blink ends a visit), and separately the time off screen, with closed
+eyes and without a visible face.
 
 ## 3. Evaluation
 
 ### 3.1 Data
 
 MPIIFaceGaze [3] contains 37,667 webcam pictures of 15 people. They were taken while the people used
-their own laptops on 7 to 67 different days each, in changing light and with free head movement. For each picture
-the point on the screen the person was looking at is known.
+their own laptops on 7 to 67 different days each, in changing light and with free head movement. For
+each picture the point on the screen the person was looking at is known.
 
 Reading the data was checked first. Carrying each screen point into camera space, with the measured
 screen size and position, has to land on the 3D point given in the dataset. It does for all 37,667
@@ -92,9 +96,12 @@ The [evaluation plan](EVALUATION_PLAN.md) was written before any error was calcu
 - **Ten people** (p05 to p14) were used for the results, with the choices fixed.
 
 For each person and day with at least 50 usable pictures, the calibration takes 16 pictures and the
-test uses all pictures after the 25th. The test is always later than the calibration, on the same
-day. This is how the program is used, and it includes the shifts in posture that happen in between.
-The ten people give 149 days and 14,808 test pictures.
+test uses all pictures after the 25th. The calibration pictures are the 10th to the 25th usable
+ones, so the test is always later than the calibration, on the same day, and includes the shifts in
+posture that happen in between. The ten people give 149 days and 14,808 test pictures.
+
+Among all 23,131 pictures of the ten people, no face was found in 72 and the eyes counted as closed
+in 64. These have no gaze estimate and are not in the averages.
 
 Each person counts once: their errors are averaged first, and the result is the average over the ten
 people with a 95% interval.
@@ -107,12 +114,18 @@ ridge strength of 1:
 | | 9 points | 16 points | 25 points |
 |---|---|---|---|
 | Always the same point | 9.5 | 9.2 | 9.2 |
-| Iris only | 5.1 | 4.7 | 4.5 |
-| **Iris, yaw and pitch** | **4.4** | **3.9** | **3.7** |
+| Eyes only (iris and lids) | 5.1 | 4.7 | 4.5 |
+| **Eyes, yaw and pitch** | **4.4** | **3.9** | **3.7** |
 | The same, with roll and head position | 4.6 | 4.1 | 3.8 |
 
-Adding head roll and position did not help, so they were left out. A ridge strength of 1 was the best
-or close to the best in every column. All values are in `results/tuning.json`.
+Adding head roll and position did not help, so they were left out. A ridge strength of 1 was the
+best or close to the best in every column. All values are in `results/tuning.json`.
+
+The off-screen margin is a trade-off. With 5% of the screen, 5.5% of the pictures were wrongly
+called off screen; with 15%, 1.8%; with 30%, 0.4%. A wide margin hides short looks past the edge, so
+15% was taken. Two smaller choices made no difference worth mentioning on the same five people
+(under 0.1 cm): averaging the two eyes or keeping them apart, and a closed-eye limit anywhere from
+0.10 to 0.20.
 
 ## 4. Results
 
@@ -122,16 +135,19 @@ or close to the best in every column. All values are in `results/tuning.json`.
 |---|---|---|---|
 | Always the same point | 9.4 | 9.0 to 9.9 | 10.8° |
 | Head only | 9.6 | 8.4 to 10.8 | 10.8° |
-| Iris only | 5.6 | 4.8 to 6.3 | 6.2° |
-| **Iris and head** | **5.1** | **4.5 to 5.7** | **5.6°** |
+| Eyes only (iris and lids) | 5.6 | 4.8 to 6.3 | 6.2° |
+| **Eyes and head** | **5.1** | **4.5 to 5.7** | **5.6°** |
 
 The program does better than the fixed point for every one of the ten people, by 4.3 cm on average
 (3.6 to 5.1). The best person has an error of 3.7 cm, the worst 6.2 cm.
 
-Nearly all the information is in the irises. On its own, the head is no better than a fixed point,
-because people mostly move their eyes to look around a laptop screen. Adding the head to the iris
-lowers the error by 0.5 cm on average, but the interval includes zero (-0.1 to 1.1) and more than
-half of the gain comes from one person.
+Most of the information is in the eyes. On its own, the head is on average no better than a fixed
+point, though people differ: for two of the ten, the head alone names the left or right half in more
+than 80% of pictures. Adding the head to the eyes lowers the error by 0.5 cm on average, but the
+interval includes zero (-0.1 to 1.1) and more than half of the gain comes from one person.
+
+The plan described "head only" with the position of the head as well. With roll and position added
+it does worse, 11.0 cm, so the table shows the simpler version.
 
 These ten people have a higher error than the first five (5.1 against 3.9 cm). The higher number is
 the one to expect with new people.
@@ -152,20 +168,26 @@ About 2% of the pictures were wrongly called off screen.
 
 ### 4.3 Dwell time
 
-Dwell time is a total, so mistakes in both directions partly cancel out. To see how much is left,
-every picture was counted as the same length of time, and the time per zone was compared with the
-truth for each day. The share of time credited to the wrong zone was:
+Dwell time is a total, so mistakes in opposite directions partly cancel. To see how much is left,
+every picture was counted as the same length of time, and the share of time in each zone was
+compared with the truth for each day:
 
-| Zones | Wrong share | 95% interval |
+| Zones | A zone's share is off by | 95% interval |
 |---|---|---|
-| Left and right half | 9% | 7 to 11 |
-| Top and bottom half | 15% | 12 to 18 |
-| 2 x 2 | 19% | 15 to 22 |
+| Left and right half | 7 percentage points | 6 to 9 |
+| Top and bottom half | 14 | 11 to 17 |
+| 2 x 2 | 9 | 7 to 10 |
 
-A difference between two zones that is smaller than this should not be read as a difference in
-attention. The top and bottom halves and the dwell time were added after the first run on the ten
-people; they were not in the plan. In this dataset people looked at all parts of the screen about
-equally often, so these values describe that situation.
+With an even split between the top and the bottom half, the program would typically report something
+like 64% and 36%. Small differences between zones should therefore not be read as differences in
+attention.
+
+In this dataset people looked at all parts of the screen about equally often, which lets mistakes
+cancel. If someone looks at one zone only, there is little to cancel, and the share of time credited
+to other zones is close to the error in 4.2: about 14%, 26% and 34%.
+
+The top and bottom halves and this dwell-time measure were added after the first run on the ten
+people; they were not in the plan.
 
 ### 4.4 Calibration
 
@@ -184,8 +206,8 @@ equally often, so these values describe that situation.
 
 If the calibration pictures are drawn at random from the whole day, the error falls to 4.6 cm. That
 is 0.5 cm lower (0.3 to 0.7) than in the main test, with the same method and the same people. The
-calibration then contains moments right next to the ones it is tested on. Nobody can calibrate on the
-future, so 5.1 cm is the number that describes real use.
+calibration then contains moments right next to the ones it is tested on. Nobody can calibrate on
+the future, so 5.1 cm is the fair number.
 
 ## 5. Relation to published work
 
@@ -193,13 +215,14 @@ Zhang and colleagues trained a deep network on whole face pictures and report 4.
 MPIIGaze, the collection that MPIIFaceGaze was drawn from, without any calibration on the tested
 person [3]. This project reaches 5.6 degrees with five numbers and 16 calibration points. The two
 tests are set up differently, so the comparison is a rough one. The network needs thousands of
-labelled pictures of other people to train; the program here needs no training data, and each step of it can be
-inspected.
+labelled pictures of other people to train; the program here needs no gaze recordings from
+other people, and each step of it can be inspected.
 
 ## 6. Limits
 
-- The dataset holds single pictures. The accuracy of the gaze point is measured on real people, while
-  smoothing, visits and timing over a video are tested on simulated gaze only.
+- The dataset holds single pictures with targets at random places. The accuracy of the gaze point is
+  measured on real people; the live program, with its grid of dots, medians and smoothing, is tested on
+  simulated gaze only.
 - All pictures come from laptops with a screen of about 29 to 33 cm at a distance of about 50 cm. On a
   large monitor the angle is the better guide: 5.6 degrees are about 7 cm at 70 cm.
 - Ten people are enough for an interval on the average, not for statements about groups, such as
@@ -208,7 +231,8 @@ inspected.
 
 ## 7. Repeating the results
 
-Download [MPIIFaceGaze](http://datasets.d2.mpi-inf.mpg.de/MPIIGaze/MPIIFaceGaze.zip) (942 MB) and run:
+Download [MPIIFaceGaze](http://datasets.d2.mpi-inf.mpg.de/MPIIGaze/MPIIFaceGaze.zip) (942 MB) and
+run:
 
 ```bash
 python -m evaluation.dataset MPIIFaceGaze.zip landmarks/      # about 5 minutes

@@ -4,13 +4,13 @@ Estimates where a person is looking on the screen, and for how long, from an ord
 finds the face and the irises with MediaPipe, learns the link between eye position and screen
 position from 16 calibration dots, and adds up the time spent on each part of the screen.
 
-Tested on ten people using their own laptops, the estimate is off by **5.1 cm** on average on a
-screen about 29 cm wide. It names the correct half of the screen, left or right, in **86%** of
+Tested on webcam pictures of ten people at their own laptops, from a public dataset, the estimate is
+off by **5.1 cm** on average on a screen about 29 cm wide. It names the correct half of the screen, left or right, in **86%** of
 pictures.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="figures/error_by_method_dark.png">
-  <img alt="Average error on the screen for ten people. Always the same point: 9.4 cm. Head only: 9.6 cm. Iris only: 5.6 cm. Iris and head, which the program uses: 5.1 cm." src="figures/error_by_method_light.png">
+  <img alt="Average error on the screen for ten people. Always the same point: 9.4 cm. Head only: 9.6 cm. Eyes only: 5.6 cm. Eyes and head, which the program uses: 5.1 cm." src="figures/error_by_method_light.png">
 </picture>
 
 Small dots are people. The large dot is their average and the line its 95% interval.
@@ -29,7 +29,8 @@ flowchart LR
 1. MediaPipe finds 478 points on the face, five of them on each iris, and how the head is turned.
 2. Five numbers are kept: where the iris sits between the corners of the eye, how far down it sits,
    how open the lids are, and the head's yaw (left and right) and pitch (up and down). The first three
-   are measured in eye widths, so sitting closer or tilting the head does not change them.
+   are measured in eye widths, so the size of the face in the picture and a sideways tilt of the head
+   do not change them.
 3. During calibration the person looks at 16 dots. A ridge regression learns how these five numbers
    map to a point on the screen for this person, camera and seat.
 4. While tracking, each frame becomes a point on the screen. The point belongs to a zone of the
@@ -37,8 +38,9 @@ flowchart LR
 5. The seconds in each zone are added up. This is the dwell time, a common stand-in for visual
    attention.
 
-Pictures are read, used and thrown away. Nothing is saved except the estimated points, and nothing
-leaves the computer.
+The camera pictures stay on the computer and are not saved. Only the calibration and the estimated
+points are. MediaPipe itself sends Google usage and performance metrics, without the pictures, as its
+[privacy notice](https://goo.gle/mediapipe-privacy) explains.
 
 ## Getting started
 
@@ -61,6 +63,9 @@ normally would, with light on your face. `track` writes a folder in `sessions/` 
 
 <img alt="Example of attention.png from a simulated minute of gaze: a screen in four zones with the seconds and share of each, shaded where the gaze rested." src="figures/example_session.png" width="560">
 
+Zones are named by row and column: `r1c2` is the top row, second column. A visit is an unbroken stay
+in one zone; a blink ends it.
+
 The first run downloads the face model (3.8 MB) from Google and checks its fingerprint.
 
 ### Options
@@ -77,8 +82,9 @@ The first run downloads the face model (3.8 MB) from Google and checks its finge
 ## How accurate it is
 
 Measured on [MPIIFaceGaze](https://www.mpi-inf.mpg.de/departments/computer-vision-and-machine-learning/research/gaze-based-human-computer-interaction/its-written-all-over-your-face-full-face-appearance-based-gaze-estimation),
-a public collection of webcam pictures of people using their own laptops in everyday life. The
-program calibrates on 16 pictures and is tested on pictures of the same person taken later that day.
+a public collection of webcam pictures of people using their own laptops in everyday life. Each
+calibration uses 16 pictures of a person and is tested on pictures of the same person taken later that
+day.
 All choices were made on five people; the numbers below come from the other ten.
 
 | | Result | 95% interval | Guessing |
@@ -97,11 +103,14 @@ All choices were made on five people; the numbers below come from the other ten.
 - Zones side by side can be told apart better than zones above each other. The iris moves further
   across than down, and the lids cover part of it when the person looks down.
 - Two to four large zones are realistic. Which word or button a person looks at is not.
-- Total time is more reliable than single frames, but not exact: over a day, 9% of the time went to
-  the wrong side with left and right halves, 15% with top and bottom, 19% with quarters.
+- Total time is more reliable than single frames, because opposite mistakes cancel, but it is not
+  exact. When people looked at all parts of the screen about equally, the reported share of a half was
+  off by 7 percentage points for left and right and by 14 for top and bottom; the share of a quarter
+  was off by 9. If someone looks at one zone only, little cancels, and the percentages in the table
+  apply.
 - Calibrate each time. A calibration from an earlier day adds 0.8 cm of error.
 
-The [report](docs/REPORT.md) explains the method, every choice and the full results.
+The [report](docs/REPORT.md) explains the method, the choices and the full results.
 
 ## Project structure
 
@@ -119,7 +128,7 @@ evaluation/
   tuning.py         choices made on five people
   evaluate.py       results on the other ten
   figures.py        figures
-tests/              28 tests on simulated faces and simulated gaze
+tests/              35 tests on simulated faces and simulated gaze
 results/            all numbers quoted here, as JSON
 docs/               report and evaluation plan
 ```

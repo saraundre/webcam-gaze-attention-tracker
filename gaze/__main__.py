@@ -28,6 +28,23 @@ def _grid(text: str) -> tuple[int, int]:
     return rows, columns
 
 
+def _dots(text: str) -> tuple[int, int]:
+    rows, columns = _grid(text)
+    if rows < 2 or columns < 2:
+        raise argparse.ArgumentTypeError("calibration needs at least 2 rows and 2 columns of dots")
+    return rows, columns
+
+
+def _seconds(text: str) -> float:
+    try:
+        value = float(text)
+    except ValueError:
+        value = 0.0
+    if not value > 0:
+        raise argparse.ArgumentTypeError("write a number of seconds above 0")
+    return value
+
+
 def _source(text: str) -> int | str:
     return int(text) if text.isdigit() else text
 
@@ -35,20 +52,21 @@ def _source(text: str) -> int | str:
 def run_calibration(options) -> int:
     from . import screen
 
+    options.calibration.parent.mkdir(parents=True, exist_ok=True)
     size = screen.screen_size()
     dots = screen.dot_positions(*options.dots)
-    print(f"Look at each of the {len(dots)} dots until it moves. Press Esc to stop.")
-    screen.open_window()
-    try:
-        with FaceReader(video=True) as reader:
+    with FaceReader() as reader:
+        print(f"Look at each of the {len(dots)} dots until it moves. Press Esc to stop.")
+        screen.open_window()
+        try:
             result, missed = calibrate(
                 dots,
                 camera_frames(options.source),
                 reader.read,
                 lambda dot, progress: screen.show(screen.draw_dot(size, dot, progress)),
             )
-    finally:
-        screen.close_window()
+        finally:
+            screen.close_window()
     result.save(options.calibration)
     print(f"Saved {options.calibration} from {result.points} dots" + (f"; {len(missed)} dots had no open eyes" if missed else ""))
     return 0
@@ -61,10 +79,13 @@ def run_tracking(options) -> int:
     zones = Zones(*options.zones)
     calibration = Calibration.load(options.calibration)
     folder = options.out or Path("sessions") / datetime.now().strftime("%Y-%m-%d_%H%M%S")
+    folder.mkdir(parents=True, exist_ok=True)
     rows: list[Row] = []
-    print("Tracking. Press Ctrl+C to stop.")
-    printed = time.monotonic()
-    with FaceReader(video=True) as reader:
+    finished = options.seconds is None and isinstance(options.source, str)  # a video file simply ends
+    problem = None
+    with FaceReader() as reader:
+        print("Tracking. Press Ctrl+C to stop.")
+        printed = time.monotonic()
         try:
             for row in track(camera_frames(options.source), reader.read, calibration, zones):
                 rows.append(row)
@@ -72,12 +93,15 @@ def run_tracking(options) -> int:
                     printed = time.monotonic()
                     print(f"\r{row.seconds:6.1f} s  {row.state:<12}", end="", flush=True)
                 if options.seconds and row.seconds >= options.seconds:
+                    finished = True
                     break
         except KeyboardInterrupt:
-            pass
+            finished = True
+        except Exception as error:  # keep what was recorded so far
+            problem = error
     print()
     if not rows:
-        print("No frames were read.", file=sys.stderr)
+        print(problem or "No frames were read.", file=sys.stderr)
         return 1
     summary = save_session(rows, zones, folder)
     for name, zone in summary["zones"].items():
@@ -86,6 +110,10 @@ def run_tracking(options) -> int:
     for name in (OFF_SCREEN, EYES_CLOSED, NO_FACE):
         print(f"{name:<12}{summary[f'seconds_{name}']:6.1f} s")
     print(f"Saved in {folder}")
+    if problem or not finished:
+        reason = problem or "the camera or video ended early"
+        print(f"Warning: recording stopped after {rows[-1].seconds:.1f} s: {reason}", file=sys.stderr)
+        return 1
     return 0
 
 
@@ -97,12 +125,12 @@ def main(arguments: list[str] | None = None) -> int:
     shared.add_argument("--calibration", type=Path, default=Path("calibration.json"))
 
     c = commands.add_parser("calibrate", parents=[shared], help="look at dots so the program learns your eyes")
-    c.add_argument("--dots", type=_grid, default=(4, 4), help="rows x columns of dots (default: 4x4)")
+    c.add_argument("--dots", type=_dots, default=(4, 4), help="rows x columns of dots (default: 4x4)")
     c.set_defaults(run=run_calibration)
 
     t = commands.add_parser("track", parents=[shared], help="record gaze and dwell time")
     t.add_argument("--zones", type=_grid, default=(2, 2), help="rows x columns of screen zones (default: 2x2)")
-    t.add_argument("--seconds", type=float, help="stop after this many seconds")
+    t.add_argument("--seconds", type=_seconds, help="stop after this many seconds")
     t.add_argument("--out", type=Path, help="folder for the results (default: sessions/<date and time>)")
     t.set_defaults(run=run_tracking)
 
@@ -112,7 +140,7 @@ def main(arguments: list[str] | None = None) -> int:
     except KeyboardInterrupt:
         print("Stopped.", file=sys.stderr)
         return 130
-    except RuntimeError as error:
+    except (RuntimeError, OSError) as error:
         print(error, file=sys.stderr)
         return 1
 

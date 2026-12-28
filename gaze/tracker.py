@@ -17,7 +17,7 @@ from .dwell import EYES_CLOSED, NO_FACE, Smoother, Zones, summarise
 from .features import FaceFrame, describe, eyes_closed, vector
 
 Frames = Iterable[tuple[float, np.ndarray]]  # seconds, picture
-Reader = Callable[[np.ndarray, float], "FaceFrame | None"]
+Reader = Callable[[np.ndarray], "FaceFrame | None"]
 
 
 def camera_frames(source: int | str) -> Iterator[tuple[float, np.ndarray]]:
@@ -27,13 +27,15 @@ def camera_frames(source: int | str) -> Iterator[tuple[float, np.ndarray]]:
         raise RuntimeError(f"cannot open camera or video {source!r}")
     live = isinstance(source, int)
     rate = capture.get(cv2.CAP_PROP_FPS) or 30.0
-    start, count = time.perf_counter(), 0
+    start, count = None, 0
     try:
         while True:
             ok, picture = capture.read()
             if not ok:
                 return
-            yield (time.perf_counter() - start if live else count / rate), picture
+            now = time.perf_counter()
+            start = now if start is None else start  # cameras can take seconds to start
+            yield (now - start if live else count / rate), picture
             count += 1
     finally:
         capture.release()
@@ -52,13 +54,14 @@ def track(
 ) -> Iterator[Row]:
     smoother = Smoother(smooth_frames)
     for seconds, picture in frames:
-        face = read(picture, seconds)
+        face = read(picture)
         if face is None:
             smoother.reset()
             yield Row(seconds, NO_FACE)
             continue
         features = describe(face)
         if eyes_closed(features):
+            smoother.reset()
             yield Row(seconds, EYES_CLOSED)
             continue
         point = calibration.predict(vector(features, calibration.feature_set))
@@ -80,21 +83,24 @@ def calibrate(
     """
     rows, targets, missed = [], [], []
     for dot in dots:
-        start, seen = None, []
+        start, seen, finished = None, [], False
         for seconds, picture in frames:
             start = seconds if start is None else start
             passed = seconds - start
             if not show_dot(dot, passed / (settle + collect)):
                 raise KeyboardInterrupt("calibration stopped")
             if passed > settle + collect:
+                finished = True
                 break
             if passed < settle:
                 continue
-            face = read(picture, seconds)
+            face = read(picture)
             if face is not None:
                 features = describe(face)
                 if not eyes_closed(features):
                     seen.append(vector(features))
+        if not finished:
+            raise RuntimeError("the camera stopped during calibration; nothing was saved")
         if seen:
             rows.append(np.median(seen, axis=0))
             targets.append(dot)

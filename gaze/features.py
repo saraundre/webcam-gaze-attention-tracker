@@ -25,6 +25,7 @@ OTHER_HEAD_NAMES = ("roll", "head_x", "head_y", "head_z")
 FEATURE_SETS = {
     "iris": IRIS_NAMES,
     "head": HEAD_NAMES,
+    "head+place": HEAD_NAMES + OTHER_HEAD_NAMES,
     "iris+head": IRIS_NAMES + HEAD_NAMES,
     "everything": IRIS_NAMES + HEAD_NAMES + OTHER_HEAD_NAMES,
 }

@@ -1,5 +1,6 @@
 """The whole path on a simulated person: calibrate on dots, then follow a known gaze."""
 
+import itertools
 import json
 import tempfile
 import unittest
@@ -26,7 +27,7 @@ class Person:
             yield i / self.rate, np.zeros((1, 1, 3), np.uint8)
             i += 1
 
-    def read(self, picture, seconds):
+    def read(self, picture):
         if self.where == "gone":
             return None
         if self.where == "closed":
@@ -78,6 +79,25 @@ class WholePath(unittest.TestCase):
         person.follow = lambda dot, progress: setattr(person, "where", "gone") or True
         with self.assertRaises(RuntimeError):
             self.calibrated(person)
+
+    def test_camera_that_stops_gives_no_calibration(self):
+        person = Person()
+        short = itertools.islice(person.frames(), 500)  # enough for 9 of the 16 dots
+        with self.assertRaisesRegex(RuntimeError, "camera stopped"):
+            calibrate(dot_positions(4, 4), short, person.read, person.follow)
+
+    def test_a_blink_does_not_carry_the_old_place_over(self):
+        person = Person()
+        model, _ = self.calibrated(person)
+        script = [(0.2, 0.2)] * 30 + ["closed"] * 10 + [(0.8, 0.8)] * 30
+
+        def frames():
+            for i, where in enumerate(script):
+                person.where = where
+                yield i / 30, np.zeros((1, 1, 3), np.uint8)
+
+        states = [r.state for r in track(frames(), person.read, model, Zones(2, 2))]
+        self.assertEqual(states, ["r1c1"] * 30 + ["eyes_closed"] * 10 + ["r2c2"] * 30)
 
     def test_esc_stops_the_calibration(self):
         person = Person()

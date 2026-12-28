@@ -79,8 +79,8 @@ def main() -> None:
     methods = [
         ("Always the same point", r["main"]["floor"]),
         ("Head only", r["main"]["head"]),
-        ("Iris only", r["main"]["iris"]),
-        ("Iris and head", r["main"]["iris+head"]),
+        ("Eyes only", r["main"]["iris"]),
+        ("Eyes and head", r["main"]["iris+head"]),
     ]
     calibrations = [
         ("9 points", r["points"]["9"]),
@@ -89,7 +89,7 @@ def main() -> None:
         ("16 points, earlier day", r["previous_day"]),
     ]
     for name, theme in THEMES.items():
-        dots(methods, "Iris and head", "Error of four methods, ten people", options.out / f"error_by_method_{name}.png", theme)
+        dots(methods, "Eyes and head", "Error of four methods, ten people", options.out / f"error_by_method_{name}.png", theme)
         dots(calibrations, "16 points", "Error by calibration, ten people", options.out / f"error_by_calibration_{name}.png", theme)
     simulated_session(options.out / "example_session.png")
 
