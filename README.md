@@ -142,7 +142,8 @@ video_study/
   study.py          choices on the first group, one run on the others
   extra.py          analyses made after the results were known
   click_check.py    where people look just before a click
-  figures.py        figures of the paper
+  figures.py        figures of the results
+  method_figures.py drawings of the method, with simulated gaze
 tests/              50 tests on simulated faces and simulated gaze
 results/            all numbers quoted here, as JSON
 docs/               report and evaluation plan
