@@ -174,3 +174,26 @@ P_63), so question 6 rests on 29 people. Two of the 29 have fewer than nine (P_1
   not change. Question 6 changed from 0.1 (-2.0 to 2.7) to -0.8 (-2.3 to 0.7) percentage points. No other
   result changed. Both versions are in the project's version history.
 - All analyses in `video_study/extra.py` were made after the results were known.
+
+## Question 7, added 28 December 2026 after the main results
+
+**Status of this question.** It was added after the results of questions 1 to 6 were known for the same 33
+people. They are not a fresh test group for it. What has not been looked at is anything about the clicks
+of these 33 people outside the dots.
+
+**Question.** Taking away a person's lasting shift would cut the error of the left share from 8.4 to 3.7
+points, but that needs the eye tracker. People click during the tasks, a web page knows where, and people
+tend to look at what they click. Can the clicks repair the shares?
+
+**Clicks that count.** Clicks in the eight reading and writing tasks, by the exact name of the task. Clicks
+less than one second and 1 cm apart are one click. A click needs at least three webcam frames with a face
+in its window.
+
+**Check before any webcam error is looked at, on the thirteen usable people of the first group.** With the
+eye tracker: where is the gaze just before a click? The window is the one of four with the smallest
+average distance: 0.8 to 0.2, 0.6 to 0, 0.4 to 0 and 0.2 to 0 seconds before the click. The question is
+dropped if one of these fails:
+
+- at least 10 of the 13 people have 5 or more clicks that count;
+- the median distance between gaze and click, taken per person and then over people, is at most 3 cm;
+- the average sideways offset between gaze and click over people is at most 1 cm.
