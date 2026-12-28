@@ -82,3 +82,32 @@ does not tell how far off a session will be.
 
 The eye tracker has an error of its own. Screens are those of 2017 offices, in one laboratory. The nine
 clicked dots are not the sixteen watched dots of the program, so factors learned here may not carry over.
+
+## Additions, 28 December 2026
+
+Written after the dwell shares of P_01 and P_02 had been seen and before those of anybody else.
+
+**Two more error bars.** Hawkins (2023) turns a calibration log into an error bar for dwell time by
+drawing a new error for every gaze point. The method was tried on simulated data. If the errors of a
+real session are shared by all its gaze points, such a bar is far too narrow. Two bars are added to test
+this and to see where the information in a personal bar comes from:
+
+- *A new error at every point.* For every gaze point, one of the misses of the person's calibration is
+  drawn. This follows the idea of Hawkins (2023), not the published program.
+- *Same calibration error for everybody.* The bar from the calibration, but with the average miss of the
+  fifteen people in place of the person's own. It still knows where on the screen the person's gaze was,
+  so it separates "this gaze lay close to the border" from "this calibration was poor".
+
+**Question 4. Does recording for longer help?** Each person's joint time is cut into stretches of 10, 20,
+40, 80, 160 and 320 seconds, and the error of the left share is averaged over stretches and then over
+people. For comparison, each person's own scatter around the eye tracker is centred on zero and handed out
+again to random moments, which is what a new error at every point would look like. If that were the
+nature of the error, a longer stretch would help. If the session shares one error, it levels off.
+
+**Question 5. Groups.** The webcam's average share over people minus the eye tracker's, with its sign,
+and the correlation over people within each task. This tells whether a group average is safer than the
+number of one person.
+
+**Eye tracker's own error.** It is checked at the clicks of the start test, which everybody has, and on
+the dots at the end where their positions were saved. A person is left out when the median distance is
+more than 3 cm in either check.
