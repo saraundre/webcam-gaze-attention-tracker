@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+.venv/
+models/
+sessions/
+calibration.json
+*.npz
+.pytest_cache/
