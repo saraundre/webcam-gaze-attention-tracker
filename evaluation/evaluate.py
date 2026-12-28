@@ -90,6 +90,18 @@ def right_zone(target: np.ndarray, estimate: np.ndarray, zones: Zones) -> tuple[
     return float(np.mean([a == b for a, b in zip(true, said)])), float(np.mean([s == OFF_SCREEN for s in said]))
 
 
+def share_error(target: np.ndarray, estimate: np.ndarray, zones: Zones) -> float:
+    """Dwell time credited to the wrong zone, as a share of the whole period.
+
+    Every picture counts as the same length of time. Mistakes that cancel out
+    over the period do not count, because dwell time is a total.
+    """
+    names = [*zones.names(), OFF_SCREEN]
+    true = np.array([zones.of(*t) for t in target])
+    said = np.array([zones.of(*e) for e in estimate])
+    return float(sum(abs((true == n).mean() - (said == n).mean()) for n in names) / 2)
+
+
 def blocks(person: Person) -> list[tuple[str, np.ndarray, np.ndarray]]:
     """Days with enough pictures: (day, first 25 usable, all later usable)."""
     result = []
@@ -104,17 +116,21 @@ def run_person(person: Person, method: str, points: int = MAIN_POINTS, ridge: fl
     """One person's result, over all their test pictures.
 
     split: "later" calibrates earlier the same day, "previous_day" on the last
-    day before, "shuffled" on random pictures of the same day.
+    day before, "shuffled" on random pictures of the same day. "later_not_first"
+    is "later" without the first day, which has no day before it.
     """
     rng = np.random.default_rng(seed)
     all_rows, estimates = [], []
-    previous = None
+    previous, skipped = None, False
     for _, warm_up, later in blocks(person):
         calibration, test = warm_up[-points:], later
         if split == "previous_day":
             calibration, previous = previous, calibration
             if calibration is None:
                 continue
+        elif split == "later_not_first" and not all_rows and not skipped:
+            skipped = True
+            continue
         elif split == "shuffled":
             order = rng.permutation(np.r_[warm_up, later])
             calibration, test = order[:points], order[WARM_UP:]
@@ -131,6 +147,10 @@ def run_person(person: Person, method: str, points: int = MAIN_POINTS, ridge: fl
     result["cm_across"], result["cm_down"] = (np.abs(estimate - person.target[rows]) * person.screen_mm / 10).mean(0)
     for label, zones in (("left_right", Zones(1, 2)), ("2x2", Zones(2, 2)), ("3x3", Zones(3, 3))):
         result[f"right_{label}"], result["called_off_screen"] = right_zone(person.target[rows], estimate, zones)
+    for label, zones in (("left_right", Zones(1, 2)), ("top_bottom", Zones(2, 1)), ("2x2", Zones(2, 2))):
+        by_day = [share_error(person.target[r], e, zones) for r, e in zip(all_rows, estimates)]
+        result[f"dwell_error_{label}"] = np.mean(by_day)
+    result["right_top_bottom"] = right_zone(person.target[rows], estimate, Zones(2, 1))[0]
     return {k: float(v) if isinstance(v, (float, np.floating)) else v for k, v in result.items()}
 
 
@@ -142,12 +162,14 @@ def over_people(values: list[float]) -> dict:
 
 
 MEASURES = ("cm", "cm_median", "degrees", "cm_across", "cm_down", "right_left_right", "right_2x2", "right_3x3", "called_off_screen")
+# Added after the first run on the test people; not in the plan.
+ADDED = ("right_top_bottom", "dwell_error_left_right", "dwell_error_top_bottom", "dwell_error_2x2")
 
 
 def condition(people: list[Person], **settings) -> dict:
     each = {p.name: run_person(p, **settings) for p in people}
     return {
-        **{m: over_people([r[m] for r in each.values()]) for m in MEASURES},
+        **{m: over_people([r[m] for r in each.values()]) for m in MEASURES + ADDED},
         "people": {n: {k: round(v, 4) if isinstance(v, float) else v for k, v in r.items()} for n, r in each.items()},
     }
 
@@ -162,8 +184,19 @@ def evaluate(people: list[Person]) -> dict:
         "previous_day": condition(people, split="previous_day", **main),
         "shuffled": condition(people, split="shuffled", **main),
     }
-    base, ours = result["main"]["floor"]["people"], result["main"][DEFAULT_FEATURES]["people"]
-    result["cm_gained_over_floor"] = over_people([base[p.name]["cm"] - ours[p.name]["cm"] for p in people])
+    ours = result["main"][DEFAULT_FEATURES]
+    pairs = {
+        "floor minus iris+head": (result["main"]["floor"], ours),
+        "iris minus iris+head": (result["main"]["iris"], ours),
+        "9 points minus 16": (result["points"]["9"], ours),
+        "16 points minus 25": (ours, result["points"]["25"]),
+        "same day minus shuffled": (ours, result["shuffled"]),
+        "day before minus same day": (result["previous_day"], condition(people, split="later_not_first", **main)),
+    }
+    result["cm_differences"] = {
+        name: over_people([a["people"][p.name]["cm"] - b["people"][p.name]["cm"] for p in people])
+        for name, (a, b) in pairs.items()
+    }
     return result
 
 

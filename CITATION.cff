@@ -1,0 +1,21 @@
+cff-version: 1.2.0
+message: "If you refer to this work, please cite it as below."
+title: "Webcam gaze and attention tracking"
+abstract: >-
+  Estimates where a person looks on a screen, and for how long, from an ordinary
+  webcam, using MediaPipe face and iris landmarks and a 16-point calibration. On
+  ten people of the MPIIFaceGaze dataset the average error is 5.1 cm, or 5.6
+  degrees.
+authors:
+  - family-names: Undre
+    given-names: Sara Sajid
+type: software
+repository-code: "https://github.com/saraundre/webcam-gaze-attention-tracker"
+license: MIT
+date-released: "2026-12-28"
+keywords:
+  - gaze estimation
+  - eye tracking
+  - visual attention
+  - webcam
+  - computer vision

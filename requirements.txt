@@ -1,0 +1,7 @@
+# mediapipe brings OpenCV (opencv-contrib-python) with it
+mediapipe==1.5.0
+numpy>=2.0
+matplotlib>=3.9
+
+# only for the evaluation
+scipy>=1.13
