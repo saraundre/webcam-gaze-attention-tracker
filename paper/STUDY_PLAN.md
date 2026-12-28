@@ -158,3 +158,8 @@ tasks. The eye tracker's error is under 3 cm for all but one person.
 
 **Before the single run.** `python -m video_study.study structure` prints what is there for each of the 36
 people (dots, pieces, eye tracker's error) and no webcam estimate. The people left out are fixed by it.
+
+**People left out, fixed before the run by the structure check.** Three of the 36: P_33 (the eye tracker
+was off during the tasks), P_55 (every task shorter than 20 seconds) and P_61 (eye tracker off by 7.9 cm on
+the dots at the end). That leaves 33 people. Four of them have no usable dots at the end (P_37, P_39, P_51,
+P_63), so question 6 rests on 29 people. Two of the 29 have fewer than nine (P_14 eight, P_35 seven).
