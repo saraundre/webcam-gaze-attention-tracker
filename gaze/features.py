@@ -18,17 +18,20 @@ RIGHT_EYE = {"outer": 33, "inner": 133, "upper": 159, "lower": 145, "iris": 468}
 LEFT_EYE = {"outer": 263, "inner": 362, "upper": 386, "lower": 374, "iris": 473}
 
 IRIS_NAMES = ("iris_x", "iris_y", "lid_opening")
-HEAD_NAMES = ("yaw", "pitch", "roll", "head_x", "head_y", "head_z")
+HEAD_NAMES = ("yaw", "pitch")
+OTHER_HEAD_NAMES = ("roll", "head_x", "head_y", "head_z")
 
+# The program uses "iris+head". The others are there to be compared with it.
 FEATURE_SETS = {
     "iris": IRIS_NAMES,
     "head": HEAD_NAMES,
     "iris+head": IRIS_NAMES + HEAD_NAMES,
+    "everything": IRIS_NAMES + HEAD_NAMES + OTHER_HEAD_NAMES,
 }
 
 # An eye counts as closed when the gap between the lids is under this share of
 # the eye's width. Frames with closed eyes are left out of the gaze estimate.
-CLOSED_EYE = 0.10
+CLOSED_EYE = 0.15
 
 
 @dataclass(frozen=True)
@@ -78,7 +81,7 @@ def describe(face: FaceFrame) -> dict[str, float]:
     left = _eye(face.landmarks, LEFT_EYE)
     iris = [(r + l) / 2 for r, l in zip(right, left)]
     values = dict(zip(IRIS_NAMES, iris))
-    values.update(zip(HEAD_NAMES, (*head_angles(face.head), *face.head[:3, 3].tolist())))
+    values.update(zip(HEAD_NAMES + OTHER_HEAD_NAMES, (*head_angles(face.head), *face.head[:3, 3].tolist())))
     return values
 
 
