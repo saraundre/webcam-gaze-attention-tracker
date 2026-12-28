@@ -49,6 +49,112 @@ def correlation(pairs: list) -> float:
     return float(np.corrcoef(a.T)[0, 1]) if np.ptp(a[:, 0]) and np.ptp(a[:, 1]) else np.nan
 
 
+LARGE = 0.20  # an average left error above this counts as very large; the next person after the four is at 0.16
+BLOCK = 320.0  # seconds
+
+
+def largest_errors(folder: Path, people: list[dict], choices: dict) -> dict:
+    """How much of the left-half results rests on the few people with very large errors.
+
+    These people are picked by their result, so what remains is no estimate for
+    a new group. It only shows what the averages rest on.
+    """
+    signed = {p["name"]: [q["left"]["webcam"] - q["left"]["truth"] for q in p["pieces"]] for p in people}
+    error = {n: [abs(v) for v in values] for n, values in signed.items()}
+    few = [n for n, v in error.items() if np.mean(v) > LARGE]
+    by_task: dict[str, dict[str, float]] = {}
+    for p in people:
+        for q in p["pieces"]:
+            by_task.setdefault(q["task"], {})[p["name"]] = q["left"]["truth"]
+    guess = {p["name"]: [abs(np.mean([v for k, v in by_task[q["task"]].items() if k != p["name"]]) - q["left"]["truth"]) for q in p["pieces"]] for p in people}
+    removed, middle = {}, {}
+    for person in people:
+        p = A.load(folder, person["name"])
+        model = fit(*A.calibration_points(p), DEFAULT_FEATURES, DEFAULT_RIDGE)
+        found = [(model.predict(p.features[q["rows"]])[:, 0], p.tobii[q["rows"], 0], q["seconds"]) for q in A.pieces(p)]
+        shift = np.array([np.average(g - t, weights=w) for g, t, w in found])
+        if len(found) > 1:
+            others = (shift.sum() - shift) / (len(found) - 1)
+            removed[p.name] = [abs(A.share(g - o, w, 0) - A.share(t, w, 0)) for (g, t, w), o in zip(found, others)]
+        lines = [line_at_the_middle(g, t)[1] * p.screen_cm[0] for g, t, w in found if 0.05 <= A.share(t, w, 0) <= 0.95]
+        if lines:
+            middle[p.name] = [float(v) for v in lines]
+    out = dict(
+        people_with_very_large_errors=len(few), their_errors=sorted(round(float(np.mean(error[n])), 3) for n in few),
+        next_largest=float(max(np.mean(v) for n, v in error.items() if n not in few)),
+        people_with_a_smaller_error_than_the_guess=int(sum(np.mean(error[n]) < np.mean(guess[n]) for n in error)),
+        median_person_guess=float(np.median([np.mean(v) for v in guess.values()])),
+        median_person_signed=float(np.median([np.mean(v) for v in signed.values()])),
+        people_with_a_negative_signed_error=int(sum(np.mean(v) < 0 for v in signed.values())),
+        median_person_offset_at_the_middle_cm=float(np.median([np.mean(v) for v in middle.values()])),
+    )
+    for label, use in (("everyone", list(error)), ("without_them", [n for n in error if n not in few])):
+        chosen = [p for p in people if p["name"] in use]
+
+        def some(d):
+            return S.over_people({k: v for k, v in d.items() if k in use})
+
+        out[label] = dict(
+            error=some(error), signed=some(signed), after_removing_the_shift_of_the_other_pieces=some(removed),
+            offset_at_the_middle_cm=some(middle),
+            repeatability_of_shift={n: with_interval([np.array([q["shift_cm"][a] for q in p["pieces"]]) for p in chosen], repeatability) for a, n in enumerate(("across", "down"))},
+            pieces=sum(len(p["pieces"]) for p in chosen),
+            bars_that_miss={b: int(sum(1 - S.scores(S.bars_of(q["left"], choices["left"])[b], q["left"]["truth"])[1] for p in chosen for q in p["pieces"])) for b in S.BARS},
+        )
+    return out
+
+
+def reference_checks(folder: Path, people: list[dict]) -> dict:
+    """Is the lasting shift a fault of the eye tracker? Its sideways offset at dots whose place is known, in cm."""
+    offset, webcam_at_end, pairs = {}, {}, []
+    for person in people:
+        p = A.load(folder, person["name"])
+        time, valid, found = p.raw_tobii[:, 0], np.isfinite(p.raw_tobii[:, 1]), []
+        for t, dot in p.clicks:
+            near = valid & (time >= t + A.CLICK_WINDOW[0]) & (time <= t + A.CLICK_WINDOW[1])
+            if near.any():
+                found.append((np.median(p.raw_tobii[near, 1]) - p.dots[int(dot), 0]) * p.screen_cm[0])
+        offset[p.name] = [float(np.median(found))]
+        pairs.append((offset[p.name][0], float(np.mean([q["shift_cm"][0] for q in person["pieces"]]))))
+        end_x, end_y = A.end_points(p)
+        if len(end_x) >= 7:
+            miss = fit(*A.calibration_points(p), DEFAULT_FEATURES, DEFAULT_RIDGE).predict(end_x) - end_y
+            webcam_at_end[p.name] = float(np.median(np.linalg.norm(miss * p.screen_cm, axis=1)))
+    return dict(
+        eye_tracker_sideways_offset_at_the_start_cm=S.over_people(offset),
+        sd_between_people_cm=float(np.std([v[0] for v in offset.values()], ddof=1)),
+        relation_to_the_webcam_shift_in_tasks=with_interval(pairs, correlation),
+        webcam_distance_from_the_end_dots_cm_median=float(np.median(list(webcam_at_end.values()))),
+        webcam_distance_in_tasks_cm_median=float(np.median([np.mean([q["error_cm"] for q in p["pieces"]]) for p in people])),
+    )
+
+
+def shift_from_other_time(folder: Path, people: list[dict]) -> dict:
+    """Error by length when the shift of a person is taken only from time outside the 320-second block."""
+    kept = {k: {str(n): {} for n in S.STRETCHES} for k in ("measured", "shift_from_other_time")}
+    for person in people:
+        p = A.load(folder, person["name"])
+        model = fit(*A.calibration_points(p), DEFAULT_FEATURES, DEFAULT_RIDGE)
+        found = A.pieces(p)
+        rows, w = np.concatenate([q["rows"] for q in found]), np.concatenate([q["seconds"] for q in found])
+        order = np.argsort(p.times[rows], kind="stable")
+        rows, w = rows[order], w[order]
+        g, t, clock = model.predict(p.features[rows])[:, 0], p.tobii[rows, 0], np.cumsum(w)
+        blocks = int(clock[-1] // BLOCK)
+        if blocks < 2:
+            continue
+        block, moved = (clock // BLOCK).astype(int), g.copy()
+        for b in range(block.max() + 1):
+            moved[block == b] -= np.average((g - t)[block != b], weights=w[block != b])
+        for length in S.STRETCHES:
+            number = (clock // length).astype(int)
+            for key, guess in (("measured", g), ("shift_from_other_time", moved)):
+                kept[key][str(length)][p.name] = [
+                    abs(A.share(guess[number == k], w[number == k], 0) - A.share(t[number == k], w[number == k], 0)) for k in range(int(blocks * BLOCK // length))
+                ]
+    return {k: {n: S.over_people(v) for n, v in d.items()} for k, d in kept.items()}
+
+
 def shift_checks(folder: Path, people: list[dict]) -> dict:
     """What is left of the error once a person's lasting shift is taken away, and whether people share a shift."""
     kept = {h: {} for h in S.HALVES}
@@ -147,6 +253,9 @@ def main() -> None:
         for i, k in enumerate(("measured", "mixed"))
     }
     choices = json.loads(S.CHOICES.read_text(encoding="utf-8"))
+    result["largest_left_errors"] = largest_errors(folder, people, choices)
+    result["reference"] = reference_checks(folder, people)
+    result["shift"]["error_by_length_with_the_shift_from_other_time"] = shift_from_other_time(folder, people)
     result["bars_that_miss"] = {
         h: {b: int(sum(1 - S.scores(S.bars_of(q[h], choices[h])[b], q[h]["truth"])[1] for p in people for q in p["pieces"])) for b in S.BARS}
         for h in S.HALVES

@@ -241,6 +241,84 @@
     "high": 6.936452026292947,
     "people": 29
    }
+  },
+  "error_by_length_with_the_shift_from_other_time": {
+   "measured": {
+    "10": {
+     "mean": 0.06861886829817591,
+     "low": 0.05327687057889581,
+     "high": 0.08793256324460721,
+     "people": 14
+    },
+    "20": {
+     "mean": 0.06430727869698125,
+     "low": 0.04954733233858944,
+     "high": 0.08317608127006398,
+     "people": 14
+    },
+    "40": {
+     "mean": 0.06035772197697457,
+     "low": 0.045482151484131865,
+     "high": 0.07952478637603355,
+     "people": 14
+    },
+    "80": {
+     "mean": 0.05579970205240103,
+     "low": 0.04026224562071634,
+     "high": 0.07606872781490243,
+     "people": 14
+    },
+    "160": {
+     "mean": 0.05325962247854084,
+     "low": 0.03747579536569014,
+     "high": 0.07391744907523272,
+     "people": 14
+    },
+    "320": {
+     "mean": 0.04916873982287682,
+     "low": 0.03223478244124079,
+     "high": 0.07092150764171157,
+     "people": 14
+    }
+   },
+   "shift_from_other_time": {
+    "10": {
+     "mean": 0.053021746784251714,
+     "low": 0.04358979934469151,
+     "high": 0.063518795428748,
+     "people": 14
+    },
+    "20": {
+     "mean": 0.0479479964454973,
+     "low": 0.03971554006870149,
+     "high": 0.057071964829377375,
+     "people": 14
+    },
+    "40": {
+     "mean": 0.04237482011364706,
+     "low": 0.03556239880298348,
+     "high": 0.04988196367340302,
+     "people": 14
+    },
+    "80": {
+     "mean": 0.03762249425831559,
+     "low": 0.030936552886555255,
+     "high": 0.04518283464347077,
+     "people": 14
+    },
+    "160": {
+     "mean": 0.0310133978271182,
+     "low": 0.02634765293333668,
+     "high": 0.03607868463558797,
+     "people": 14
+    },
+    "320": {
+     "mean": 0.024840002427454527,
+     "low": 0.021150600427015817,
+     "high": 0.028795703636986445,
+     "people": 14
+    }
+   }
   }
  },
  "longest_minus_shortest_stretch": {
@@ -256,6 +334,134 @@
    "high": -0.0171811039856234,
    "people": 23
   }
+ },
+ "largest_left_errors": {
+  "people_with_very_large_errors": 4,
+  "their_errors": [
+   0.255,
+   0.274,
+   0.311,
+   0.391
+  ],
+  "next_largest": 0.1593768167070424,
+  "people_with_a_smaller_error_than_the_guess": 24,
+  "median_person_guess": 0.08417000675632688,
+  "median_person_signed": -0.030663119213866424,
+  "people_with_a_negative_signed_error": 22,
+  "median_person_offset_at_the_middle_cm": 0.5636647853738267,
+  "everyone": {
+   "error": {
+    "mean": 0.08394860407096834,
+    "low": 0.055414265329919415,
+    "high": 0.1167983387044323,
+    "people": 33
+   },
+   "signed": {
+    "mean": -0.05259353502900053,
+    "low": -0.09305786215832787,
+    "high": -0.017437833361342168,
+    "people": 33
+   },
+   "after_removing_the_shift_of_the_other_pieces": {
+    "mean": 0.036975526639261354,
+    "low": 0.03003832816816541,
+    "high": 0.04452218499673471,
+    "people": 33
+   },
+   "offset_at_the_middle_cm": {
+    "mean": 0.9804874361932988,
+    "low": 0.2079022932511157,
+    "high": 1.8165197582497334,
+    "people": 32
+   },
+   "repeatability_of_shift": {
+    "across": {
+     "value": 0.7529256887768189,
+     "low": 0.5678698160514095,
+     "high": 0.8212236191829163,
+     "people": 33
+    },
+    "down": {
+     "value": 0.700810515759622,
+     "low": 0.32760495489519886,
+     "high": 0.8432566886387936,
+     "people": 33
+    }
+   },
+   "pieces": 214,
+   "bars_that_miss": {
+    "new error at every point": 154,
+    "one size": 18,
+    "same calibration error": 22,
+    "personal": 18,
+    "personal, scaled": 31
+   }
+  },
+  "without_them": {
+   "error": {
+    "mean": 0.053061619598072284,
+    "low": 0.0404966511470578,
+    "high": 0.06699866887311844,
+    "people": 29
+   },
+   "signed": {
+    "mean": -0.017381713446867533,
+    "low": -0.038233480205587166,
+    "high": 0.003441397361696713,
+    "people": 29
+   },
+   "after_removing_the_shift_of_the_other_pieces": {
+    "mean": 0.032072760249254074,
+    "low": 0.02629125116833287,
+    "high": 0.03824661685825368,
+    "people": 29
+   },
+   "offset_at_the_middle_cm": {
+    "mean": 0.3506001396042881,
+    "low": -0.2333537624961734,
+    "high": 0.9826477837787272,
+    "people": 28
+   },
+   "repeatability_of_shift": {
+    "across": {
+     "value": 0.5942178290159063,
+     "low": 0.35813625952826755,
+     "high": 0.748320498465487,
+     "people": 29
+    },
+    "down": {
+     "value": 0.5395256604162352,
+     "low": 0.23484682422494216,
+     "high": 0.7454491791522649,
+     "people": 29
+    }
+   },
+   "pieces": 191,
+   "bars_that_miss": {
+    "new error at every point": 131,
+    "one size": 1,
+    "same calibration error": 9,
+    "personal": 10,
+    "personal, scaled": 20
+   }
+  }
+ },
+ "reference": {
+  "eye_tracker_sideways_offset_at_the_start_cm": {
+   "mean": -0.08918519510279906,
+   "low": -0.22297043450648316,
+   "high": 0.035832672537600564,
+   "people": 33
+  },
+  "sd_between_people_cm": 0.3807645778324716,
+  "relation_to_the_webcam_shift_in_tasks": {
+   "value": -0.09386725043711676,
+   "low": -0.4789906146062724,
+   "high": 0.3057093090576153,
+   "people": 33
+  },
+  "webcam_distance_from_the_end_dots_cm_median": 5.054384960936394,
+  "webcam_distance_in_tasks_cm_median": 4.515727947996553
  },
  "bars_that_miss": {
   "left": {

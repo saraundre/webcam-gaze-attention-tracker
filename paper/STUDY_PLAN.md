@@ -174,6 +174,15 @@ P_63), so question 6 rests on 29 people. Two of the 29 have fewer than nine (P_1
   not change. Question 6 changed from 0.1 (-2.0 to 2.7) to -0.8 (-2.3 to 0.7) percentage points. No other
   result changed. Both versions are in the project's version history.
 - All analyses in `video_study/extra.py` were made after the results were known.
+- Of the three ways to use the dots at the end (question 6), subtracting the shift gradually over time was
+  never calculated, neither on the first group nor later.
+- For question 3 the plan first named the one-size bar as the comparison. The locked choices replaced it
+  by the bar with the same calibration error for everybody, which is the stricter test.
+- A second check of the text, after the paper had been drafted, showed how much of the left-half results
+  rests on four people with errors of 25 to 39 points. The results without them, the shift taken from other
+  parts of the session, and the eye tracker's own sideways offset were then added to `extra.py`. The paper
+  now gives the error bar with a new error at every point as planned (154 of 214 missed) and names the
+  version centred on the webcam's share as an addition (129 missed).
 
 ## Question 7, added 28 December 2026 after the main results
 
