@@ -19,7 +19,7 @@ SPREAD = np.array([TYPICAL_SPREAD[n] for n in NAMES])
 LID = FEATURES.index("lid_opening")
 
 # Seconds the webcam's time stamps run behind the eye tracker's (negative: ahead), measured on the tuning people.
-LAG = {"Laptop": -0.42, "PC": -0.06}
+LAG = {"Laptop": -0.43, "PC": -0.08}
 CLICK_WINDOW = (-0.8, -0.2)  # frames around a click that serve as calibration
 CLICK_RADIUS = 0.05  # a click belongs to a dot when it is this close, as a share of the screen width
 TOBII_HALF_WINDOW = 0.017  # eye-tracker samples within this many seconds of a frame are averaged
@@ -91,6 +91,22 @@ def calibration_points(p: Person, window: tuple[float, float] = CLICK_WINDOW) ->
             rows.append(np.median(p.features[near & use], axis=0))
             targets.append(p.dots[dot])
     return np.array(rows), np.array(targets)
+
+
+def end_points(p: Person) -> tuple[np.ndarray, np.ndarray]:
+    """One row per dot of the final test: the median features from one second after it appeared."""
+    if not len(p.final):
+        return np.empty((0, len(COLUMNS))), np.empty((0, 2))
+    changed = np.any(np.diff(p.final[:, 1:], axis=0) != 0, axis=1)
+    first = np.r_[0, np.flatnonzero(changed) + 1]
+    stop = np.r_[p.final[first[1:], 0], p.final[-1, 0]]
+    rows, targets = [], []
+    for k, until in zip(first, stop):
+        use = (p.task == "dot_test_final") & (p.times >= p.final[k, 0] + 1) & (p.times <= until) & np.isfinite(p.features[:, 0])
+        if use.sum() >= 5:
+            rows.append(np.median(p.features[use], axis=0))
+            targets.append(p.final[k, 1:])
+    return np.array(rows).reshape(-1, len(COLUMNS)), np.array(targets).reshape(-1, 2)
 
 
 def left_out_errors(x: np.ndarray, y: np.ndarray, ridge: float) -> np.ndarray:

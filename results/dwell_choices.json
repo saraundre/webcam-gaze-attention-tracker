@@ -1,0 +1,40 @@
+{
+  "typical_variance_cm": [
+    10.429085325190202,
+    21.94696842603164
+  ],
+  "left": {
+    "one_size": 0.26,
+    "personal": 1,
+    "same": 2,
+    "factors": {
+      "personal": 0.75,
+      "same": 1.0
+    }
+  },
+  "top": {
+    "one_size": 0.7,
+    "personal": 4,
+    "same": 3,
+    "factors": {
+      "personal": 1.5,
+      "same": 1.25
+    }
+  },
+  "both": {
+    "left": {
+      "one_size": 0.24,
+      "personal": 4,
+      "factors": {
+        "personal": 1.5
+      }
+    },
+    "top": {
+      "one_size": 0.44,
+      "personal": 6,
+      "factors": {
+        "personal": 2.0
+      }
+    }
+  }
+}

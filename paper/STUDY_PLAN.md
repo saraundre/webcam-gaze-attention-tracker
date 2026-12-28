@@ -120,3 +120,41 @@ them, on the 36 people. This addition was written after the fifteen people's fir
 **Eye tracker's own error.** It is checked at the clicks of the start test, which everybody has, and on
 the dots at the end where their positions were saved. A person is left out when the median distance is
 more than 3 cm in either check.
+
+## Locked choices, 28 December 2026
+
+Written after the results of the fifteen people and before any webcam estimate or dwell share of the
+other 36 was calculated. The numbers are in `results/dwell_choices.json`.
+
+**Checks.** Both passed. The webcam's time stamps run ahead of the eye tracker's by about 0.43 s on
+laptops (0.40 to 0.48) and 0.08 s on PCs (0.10 ahead to 0.04 behind), the same on the dots and in the
+tasks. The eye tracker's error is under 3 cm for all but one person.
+
+**Main contrast for each question, all on the left half.** Everything else is secondary.
+
+1. Error of the webcam's share, averaged over people.
+2. That error minus the error of the average of the other people in the same task. This average comes
+   from the infrared tracker, so it is a strong guess that a webcam user would not have.
+3. Interval score of the personal, scaled bar minus that of the bar with the same calibration error for
+   everybody. "The calibration tells how large the error will be" needs a lower score here and a positive
+   relation over people between predicted and actual error. If the personal bar beats only the one-size
+   bar, the conclusion is weaker: where the gaze lay says something, the person's calibration does not.
+4. Error by length of the stretch, measured and with the scatter handed out again.
+5. Average of the webcam's share minus the eye tracker's, with its sign.
+6. Change of the error when the calibration is fitted on both sets of dots. Subtracting the average
+   error at the end is secondary. It shows whether the gain comes from the shift alone, since the second
+   set also doubles the number of dots.
+
+**Changes to the plan above, made after seeing the results of the fifteen people.**
+
+- The time lag is set by one rule for each type of computer, not one for everybody.
+- Thirteen of the fifteen people are used. P_27's eye tracker is off by about 4 cm, and P_54 has no
+  eye-tracker data after the first dots.
+- The size of every bar is the one with the lowest interval score, not the one that covers 95% of the
+  pieces. Many true shares are exactly 100%, and a bar that ends at 99.9% then counted as a miss, which
+  pushed the size to the largest value allowed.
+- Every bar is widened by one percentage point on each side before it is scored.
+- Results are also given for reading and writing apart.
+
+**Before the single run.** `python -m video_study.study structure` prints what is there for each of the 36
+people (dots, pieces, eye tracker's error) and no webcam estimate. The people left out are fixed by it.

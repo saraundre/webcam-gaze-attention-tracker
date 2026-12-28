@@ -73,6 +73,35 @@ class VideoStudyTests(unittest.TestCase):
         widths = [b[1] - b[0] for b in piece["left"]["factors"]]
         self.assertTrue(widths[-1] > widths[2] > widths[0])
 
+    def test_score_coverage_and_width_come_from_the_same_widened_bar(self):
+        score, covered, width = S.scores([0.5, 0.995], 1.0)
+        self.assertEqual(covered, 1.0)
+        np.testing.assert_allclose([score, width], [0.51, 0.51])
+        score, covered, width = S.scores([0.4, 0.6], 0.71)
+        self.assertEqual(covered, 0.0)
+        np.testing.assert_allclose([score, width], [0.22 + 40 * 0.1, 0.22])
+
+    def test_the_bar_size_with_the_best_score_is_chosen(self):
+        entry = dict(webcam=0.5, truth=0.7, factors=[[0.5 - 0.1 * k, 0.5 + 0.1 * k] for k in range(len(S.FACTORS))])
+        entry["same"] = entry["factors"]
+        people = [dict(name="a", pieces=[dict(left=entry, top=entry)])]
+        choice = S.choose(people)["left"]
+        self.assertEqual(choice["personal"], 2)
+        self.assertAlmostEqual(choice["one_size"], 0.2)
+
+    def test_dots_at_the_end_remove_part_of_a_lasting_shift(self):
+        p = simulated_person(shift=(0.15, 0.0))
+        t = p.times[-1] + 1 + np.arange(270) / 10
+        dots = np.repeat(p.dots, 30, axis=0)
+        z = (dots + [0.15, 0.0] - 0.5) @ np.linalg.pinv(WEIGHTS) * A.SPREAD + [0.5, 0.4, 0.3, 2.0, -5.0]
+        p.times, p.features = np.r_[p.times, t], np.r_[p.features, z]
+        p.task, p.recording = np.r_[p.task, ["dot_test_final"] * 270], np.r_[p.recording, [2] * 270]
+        p.tobii, p.final = np.r_[p.tobii, dots], np.c_[t, dots]
+        (piece,) = S.person_rows(p, None)["pieces"]
+        miss = abs(piece["left"]["webcam"] - piece["left"]["truth"])
+        self.assertLess(abs(piece["both"]["left"]["webcam"] - piece["left"]["truth"]), 0.75 * miss)
+        self.assertLess(abs(piece["shifted"]["left"] - piece["left"]["truth"]), 0.3 * miss)
+
     def test_person_is_the_unit(self):
         result = S.over_people({"a": [0.0, 0.0, 0.0, 0.0], "b": [1.0]})
         np.testing.assert_allclose(result["mean"], 0.5, atol=1e-9)
