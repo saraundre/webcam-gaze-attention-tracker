@@ -30,7 +30,7 @@ def repeatability(groups: list[np.ndarray]) -> float:
 
 def with_interval(values: list, statistic, seed: int = 0) -> dict:
     rng = np.random.default_rng(seed)
-    draws = [statistic([values[i] for i in rng.integers(0, len(values), len(values))]) for _ in range(4000)]
+    draws = [statistic([values[i] for i in rng.integers(0, len(values), len(values))]) for _ in range(DRAWS)]
     return dict(value=statistic(values), low=float(np.nanquantile(draws, 0.025)), high=float(np.nanquantile(draws, 0.975)), people=len(values))
 
 
@@ -49,6 +49,7 @@ def correlation(pairs: list) -> float:
     return float(np.corrcoef(a.T)[0, 1]) if np.ptp(a[:, 0]) and np.ptp(a[:, 1]) else np.nan
 
 
+DRAWS = 4000  # new samples of people behind every interval
 LARGE = 0.20  # an average left error above this counts as very large; the next person after the four is at 0.16
 BLOCK = 320.0  # seconds
 

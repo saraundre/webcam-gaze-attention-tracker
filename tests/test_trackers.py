@@ -1,6 +1,7 @@
 """The second kind of tracker and the comparison, on simulated pictures and people."""
 
 import json
+import tempfile
 import unittest
 from dataclasses import replace
 from pathlib import Path
@@ -10,6 +11,7 @@ import numpy as np
 from gaze.calibration import fit
 from tests.test_video_study import simulated_person
 from video_study import analyse as A
+from video_study import extra as X
 from video_study import eye_pixels as E
 from video_study import network as N
 from video_study import trackers as T
@@ -101,10 +103,105 @@ class TrackerTests(unittest.TestCase):
             before, after = (abs(piece["left"][k] - piece["left"]["truth"]) for k in ("webcam", "without_shift"))
             self.assertLess(after, before / 2)
 
+    def test_a_pull_to_the_centre_does_not_hide_a_lasting_shift(self):
+        """Offsets at the middle that never change within a person, seen through a tracker that sees only half of every movement."""
+        rng, people = np.random.default_rng(0), []
+        for k in range(8):
+            pieces = []
+            shift = rng.normal(0, 2.5)
+            for q in range(5):
+                truth = rng.normal(rng.uniform(0.3, 0.7), 0.1, 200)
+                slope, middle = X.line_at_the_middle(0.5 + 0.5 * (truth - 0.5) + shift / 50, truth)
+                pieces.append(dict(task=str(q), middle_cm=[middle * 50, None], slope=[slope, None]))
+            people.append(dict(name=str(k), pieces=pieces))
+        groups = [np.array(list(v.values())) for v in T.middles(people, 0).values()]
+        self.assertGreater(X.repeatability(groups), 0.99)
+        self.assertAlmostEqual(T.lasting_size(groups), np.std([g.mean() for g in groups], ddof=1), places=6)
+        self.assertAlmostEqual(np.mean(T.slopes(people, 0)["0"]), 0.5, places=6)
+
+    def test_lasting_size_leaves_out_the_scatter_between_pieces(self):
+        rng = np.random.default_rng(1)
+        groups = [rng.normal(shift, 1.5, 6) for shift in rng.normal(0, 2.0, 4000)]
+        self.assertAlmostEqual(T.lasting_size(groups), 2.0, delta=0.1)
+
+    def test_two_trackers_with_the_same_shift_reach_the_expected_value(self):
+        rng, seen, expected = np.random.default_rng(2), [], []
+        for _ in range(60):
+            shift = rng.normal(0, 2.0, 33)
+            a, b = ([rng.normal(v, 2.0, 6) for v in shift] for _ in range(2))
+            seen.append(T.rank([(x.mean(), y.mean()) for x, y in zip(a, b)]))
+            expected.append(np.sqrt(T.of_the_average(a) * T.of_the_average(b)))
+        self.assertAlmostEqual(np.mean(seen), np.mean(expected), delta=0.04)
+
+    def test_what_a_second_tracker_adds_ignores_what_the_first_one_shows(self):
+        rng = np.random.default_rng(3)
+        known = rng.normal(size=4000)
+        error = known + rng.normal(size=4000)
+        nothing_new = known + 0.1 * rng.normal(size=4000)
+        self.assertGreater(T.rank(list(zip(nothing_new, error))), 0.6)
+        self.assertLess(abs(T.rank_held(list(zip(nothing_new, error, known)))), 0.06)
+
+    def test_answers(self):
+        self.assertEqual([T.answer(dict(low=a, high=b), 1, 1) for a, b in ((1.1, 2), (0.2, 0.9), (0.5, 1.5))], ["yes", "no", "unclear"])
+
     def test_the_average_of_two_opposite_errors_is_right(self):
         a = T.Session(np.array([[0.2, 0.2]]), np.zeros((9, 2)), np.zeros((9, 2)), np.empty((0, 2)), np.empty((0, 2)))
         b = replace(a, points=np.array([[0.4, 0.6]]))
         np.testing.assert_allclose(T.average([a, b]).points, [[0.3, 0.4]])
+
+
+class WholeComparisonTests(unittest.TestCase):
+    def test_files_out_of_time_order_give_the_right_answer(self):
+        """Simulated people whose recordings lie in the file in another order than they were made."""
+        from video_study import dataset as D
+
+        with tempfile.TemporaryDirectory() as made:
+            folder, eyes, net = (Path(made) / n for n in ("npz", "eyes", "network"))
+            for f in (folder, eyes, net):
+                f.mkdir()
+            rng, names = np.random.default_rng(4), []
+            for k in range(6):
+                p = simulated_person(shift=(0.02 * (k - 2.5), 0.0), minutes=6.0, seed=k)
+                n, half = len(p.times), len(p.times) // 2
+                task = p.task.copy()
+                task[half:] = A.QUERIES[3]
+                recording = np.where(task == "dot_test", 0, np.where(task == A.QUERIES[0], 1, 2))
+                order = np.argsort(-recording, kind="stable")
+                screen, inner = np.array([1000.0, 600.0]), 1000.0
+                dots = np.array([(x, y) for y in (40, 300, 560) for x in (40, 500, 960)]) / screen
+                gaze = p.tobii.copy()
+                gaze[: 9 * 30] = np.repeat(dots, 30, axis=0)
+                seen = gaze + np.where(recording[:, None] > 0, [0.02 * (k - 2.5), 0.0], 0.0)
+                features = np.zeros((n, len(D.FEATURES)))
+                features[:, A.COLUMNS] = (seen - 0.5) @ np.linalg.pinv(np.array([[-0.25, 0.0], [0.0, 0.2], [0.0, -0.1], [0.1, 0.0], [0.0, 0.1]])) * A.SPREAD + [0.5, 0.4, 0.3, 2.0, -5.0]
+                name, times = f"P_{k}", p.times + A.LAG["PC"]
+                clicks = np.array([(d * 3 + 2.0, x, y, x, y, inner, 600.0) for d, (x, y) in enumerate(dots * screen)])
+                np.savez(folder / f"{name}.npz", times=times[order], features=features[order], recording=recording[order],
+                         recordings=np.array([("0", "dot_test", "0"), ("1", A.QUERIES[0], "0"), ("2", A.QUERIES[3], "0")]),
+                         tobii=np.c_[p.times, gaze], clicks=clicks, final_dots=np.empty((0, 3)), page_offset=np.zeros(2),
+                         screen_px=screen, screen_cm=np.array([50.0, 30.0]), distance_cm=60.0, setting="PC")
+                grey = np.clip(np.rint(128 + 90 * (seen[:, :1] - 0.5) * np.linspace(-1, 1, 120) + 60 * (seen[:, 1:] - 0.5)), 0, 255)
+                np.savez(eyes / f"{name}.npz", times=times[order], recording=recording[order], grey=grey.reshape(n, 2, 6, 10).astype(np.uint8)[order])
+                line = np.c_[(seen - 0.5) * [0.8, 0.5], -np.ones(n)]
+                np.savez(net / f"{name}.npz", times=times[order], recording=recording[order],
+                         direction=(line / np.linalg.norm(line, axis=1, keepdims=True))[order], place_cm=np.tile([0.0, 0.0, 60.0], (n, 1)))
+                names.append(dict(name=name))
+            (folder / "rows_test.json").write_text(json.dumps(names), encoding="utf-8")
+            passed = dict(gate=dict(passed=True))
+            choices = {T.LANDMARKS: passed, T.PLAIN: passed, T.PIXELS: dict(passed, spread=255.0, ridge=0.1), T.NETWORK: dict(passed, features="point", spread=5.0, ridge=0.1)}
+            before, T.CHOICES = (T.CHOICES, X.DRAWS), Path(made) / "choices.json"
+            X.DRAWS = 50
+            try:
+                T.CHOICES.write_text(json.dumps(choices), encoding="utf-8")
+                found = T.compare(folder, eyes, net, "test")
+            finally:
+                T.CHOICES, X.DRAWS = before
+        for kind in (T.LANDMARKS, T.NETWORK):
+            self.assertGreater(found[kind]["across"]["follow"]["mean"], 0.99)
+            self.assertAlmostEqual(found[kind]["across"]["lasting_shift_cm"]["value"], np.std(0.02 * 50 * np.arange(6), ddof=1), delta=0.35)
+        pair = found["same_people"][f"{T.LANDMARKS} and {T.NETWORK}"]["across"]
+        self.assertGreater(pair["everyone"]["value"], 0.99)
+        self.assertEqual(found["entry_check_passed"][T.PIXELS], True)
 
 
 if __name__ == "__main__":

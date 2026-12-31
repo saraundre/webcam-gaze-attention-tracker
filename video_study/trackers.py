@@ -27,6 +27,8 @@ from .eye_pixels import eye_features
 CHOICES = S.RESULTS / "tracker_choices.json"
 LANDMARKS, PIXELS, PLAIN, NETWORK, AVERAGE = "landmarks", "eye pixels", "eye pixels, WebGazer's own setting", "network", "average of the trackers"
 RIDGES = (0.01, 0.03, 0.1, 0.3, 1.0, 3.0, 10.0, 30.0, 100.0)
+ONE_CM = 1.0  # question 8b: a lasting shift counts when it is larger than this; 1 cm moves a left share by about 3 points
+HALF = 0.5  # question 8c: below this the shifts are not mainly shared
 LARGEST = 4  # the paper shows its results with and without the four people with very large errors
 
 
@@ -104,15 +106,22 @@ def score(p: A.Person, s: Session) -> dict:
     seen = replace(p, features=s.points)
     pieces = A.pieces(seen)
     guess, truth = [s.points[q["rows"]] for q in pieces], [p.tobii[q["rows"]] for q in pieces]
-    seconds = [q["seconds"] for q in pieces]
+    seconds, every = [q["seconds"] for q in pieces], A.durations(p.times, p.recording)
     shift = np.array([np.average(g - t, axis=0, weights=w) for g, t, w in zip(guess, truth, seconds)])
     rows = []
     for k, (q, g, t, w) in enumerate(zip(pieces, guess, truth, seconds)):
-        row = dict(task=f"{q['query']} {q['phase']}", shift_cm=(shift[k] * p.screen_cm).tolist(),
-                   error_cm=float(np.average(np.linalg.norm((g - t) * p.screen_cm, axis=1), weights=w)))
+        whole = np.sort(np.r_[q["rows"], q["webcam_only"]])
+        row = dict(
+            task=f"{q['query']} {q['phase']}", shift_cm=(shift[k] * p.screen_cm).tolist(), slope=[None, None], middle_cm=[None, None],
+            error_cm=float(np.average(np.linalg.norm((g - t) * p.screen_cm, axis=1), weights=w)),
+            left_all_webcam_time=float(A.share(s.points[whole], every[whole], 0)),
+        )
         for a, half in enumerate(S.HALVES):
             true = float(A.share(t, w, a))
             row[half] = dict(truth=true, webcam=float(A.share(g, w, a)))
+            if 0.05 <= true <= 0.95:  # as in the paper: otherwise the middle lies outside the gaze that was seen
+                slope, middle = X.line_at_the_middle(g[:, a], t[:, a])
+                row["slope"][a], row["middle_cm"][a] = slope, float(middle * p.screen_cm[a])
             if len(pieces) > 1:
                 others = (shift[:, a].sum() - shift[k, a]) / (len(pieces) - 1)
                 row[half]["without_shift"] = float(A.share(g[:, a] - others, w, a))
@@ -135,10 +144,10 @@ def load_eyes(folder: Path, base: Path, p: A.Person) -> np.ndarray:
     return eye_features(d["grey"][np.argsort(d["times"], kind="stable")])
 
 
-def load_network(folder: Path, p: A.Person) -> dict[str, np.ndarray]:
+def load_network(folder: Path, base: Path, p: A.Person) -> dict[str, np.ndarray]:
     """Direction of gaze in degrees, and the point in cm where that line meets the plane of the camera."""
-    d = np.load(Path(folder) / f"{p.name}.npz")
-    if len(d["times"]) != len(p.times):
+    d, old = np.load(Path(folder) / f"{p.name}.npz"), np.load(Path(base) / f"{p.name}.npz")
+    if not (np.array_equal(d["times"], old["times"]) and np.array_equal(d["recording"], old["recording"])):
         raise ValueError(f"{p.name}: the network's file does not hold the same frames")
     order = np.argsort(d["times"], kind="stable")
     g, eyes = d["direction"][order].astype(float), d["place_cm"][order].astype(float)
@@ -154,20 +163,46 @@ WEBGAZER = Setting(1.0, 1e-5, level=False)
 NETWORK_SPREAD = {"direction": 5.0, "point": 5.0}
 
 
-def options(kind: str) -> list[tuple]:
-    if kind == PIXELS:
-        return [("grey values", Setting(255.0, r)) for r in RIDGES]
-    return [(name, Setting(spread, r)) for name, spread in NETWORK_SPREAD.items() for r in RIDGES]
+def choose(persons: list[A.Person], sets: list[dict], forms: dict[str, float | tuple]) -> dict:
+    """The form of the features and the ridge with the smallest distance from the dots at the end.
+
+    When the best ridge is the first or the last of the row, the row goes on until it is not.
+    """
+    tried: dict[tuple, dict] = {}
+
+    def distance(name: str, ridge: float) -> float:
+        if (name, ridge) not in tried:
+            ends = [run(p, f[name], Setting(forms[name], ridge)) for p, f in zip(persons, sets)]
+            far = [np.linalg.norm((s.end - s.end_dots) * p.screen_cm, axis=1).mean() for p, s in zip(persons, ends) if len(s.end) >= 7]
+            tried[name, ridge] = dict(features=name, spread=forms[name], ridge=ridge, end_cm=float(np.mean(far)), people=len(far))
+        return tried[name, ridge]["end_cm"]
+
+    for name in forms:
+        row = list(RIDGES)
+        while True:
+            best = min(row, key=lambda r: distance(name, r))
+            if best == row[0] and best > 1e-6:
+                row.insert(0, best / 10)
+            elif best == row[-1] and best < 1e6:
+                row.append(best * 10)
+            else:
+                break
+    return dict(min(tried.values(), key=lambda t: t["end_cm"]), tried=list(tried.values()))
 
 
 def mean_of(rows: list[dict], key: str) -> float:
     return float(np.mean([r[key] for r in rows if r[key] is not None]))
 
 
+def slopes(rows: list[dict], axis: int) -> dict[str, list[float]]:
+    return {r["name"]: v for r in rows if (v := [q["slope"][axis] for q in r["pieces"] if q["slope"][axis] is not None])}
+
+
 def gate(rows: list[dict]) -> dict:
-    """Is the tracker good enough to be asked the main questions? The limits were written down before it was run."""
+    """Does the tracker follow the gaze at all? The limits were written down before it was run."""
     follow = float(np.mean([r["follow"][0] for r in rows]))
-    out = dict(left_out_cm=mean_of(rows, "left_out_cm"), constant_guess_cm=mean_of(rows, "constant_guess_cm"), follow_across=follow)
+    out = dict(left_out_cm=mean_of(rows, "left_out_cm"), constant_guess_cm=mean_of(rows, "constant_guess_cm"), follow_across=follow,
+               slope_across=float(np.mean([np.mean(v) for v in slopes(rows, 0).values()])))
     return dict(out, passed=bool(out["left_out_cm"] < out["constant_guess_cm"] and follow >= 0.5))
 
 
@@ -178,114 +213,200 @@ def people_of(folder: Path, step: str) -> list[A.Person]:
 
 
 def tune(folder: Path, eyes: Path, network: Path | None) -> dict:
-    """The setting with the smallest distance from the dots at the end, on the first group only."""
+    """Settings and entry check of every tracker, on the first group only."""
     persons = people_of(folder, "tune")
-    features = {PIXELS: [{"grey values": load_eyes(eyes, folder, p)} for p in persons]}
+    grey = [{"grey values": load_eyes(eyes, folder, p)} for p in persons]
+    sets = {LANDMARKS: ([{"five numbers": p.features} for p in persons], {"five numbers": LAND.spread}), PIXELS: (grey, {"grey values": 255.0})}
     if network:
-        features[NETWORK] = [load_network(network, p) for p in persons]
-    out = {LANDMARKS: dict(gate=gate([score(p, run(p, p.features, LAND)) for p in persons]))}
-    for kind, sets in features.items():
-        tried = []
-        for name, setting in options(kind):
-            ends = [run(p, f[name], setting) for p, f in zip(persons, sets)]
-            far = [np.linalg.norm((s.end - s.end_dots) * p.screen_cm, axis=1).mean() for p, s in zip(persons, ends) if len(s.end) >= 7]
-            tried.append(dict(features=name, ridge=setting.ridge, spread=setting.spread, end_cm=float(np.mean(far)), people=len(far)))
-        best = min(tried, key=lambda t: t["end_cm"])
-        rows = [score(p, run(p, f[best["features"]], Setting(best["spread"], best["ridge"]))) for p, f in zip(persons, sets)]
-        out[kind] = dict(best, gate=gate(rows), tried=tried)
-        if kind == PIXELS:
-            out[PLAIN] = dict(gate=gate([score(p, run(p, f["grey values"], WEBGAZER)) for p, f in zip(persons, sets)]))
+        sets[NETWORK] = ([load_network(network, folder, p) for p in persons], NETWORK_SPREAD)
+    out = {}
+    for kind, (features, forms) in sets.items():
+        best = choose(persons, features, forms)
+        name, setting = best["features"], LAND if kind == LANDMARKS else Setting(best["spread"], best["ridge"])
+        out[kind] = dict(best, gate=gate([score(p, run(p, f[name], setting)) for p, f in zip(persons, features)]))
+    out[LANDMARKS]["used"] = "ridge 1, as before; what this rule would have chosen is only shown"
+    out[PLAIN] = dict(gate=gate([score(p, run(p, f["grey values"], WEBGAZER)) for p, f in zip(persons, grey)]))
     return out
+
+
+def lasting_size(groups: list[np.ndarray]) -> float:
+    """Spread between people (standard deviation) once the scatter between a person's own pieces is taken out."""
+    groups = [g for g in groups if len(g) > 1]
+    n, k = len(groups), np.array([len(g) for g in groups])
+    grand = np.concatenate(groups).mean()
+    between = sum(len(g) * (g.mean() - grand) ** 2 for g in groups) / (n - 1)
+    within = sum(((g - g.mean()) ** 2).sum() for g in groups) / (k.sum() - n)
+    size = (k.sum() - (k**2).sum() / k.sum()) / (n - 1)
+    return float(np.sqrt(max((between - within) / size, 0)))
+
+
+def of_the_average(groups: list[np.ndarray]) -> float:
+    """Repeatability of a person's average over all pieces, from that of a single piece (Spearman-Brown)."""
+    r, k = max(X.repeatability(groups), 0.0), len(groups) / sum(1 / len(g) for g in groups)
+    return k * r / (1 + (k - 1) * r)
+
+
+def ranks(values) -> np.ndarray:
+    from scipy.stats import rankdata
+
+    return np.stack([rankdata(column) for column in np.array(values, dtype=float).T], axis=1)
 
 
 def rank(pairs: list) -> float:
-    from scipy.stats import rankdata
-
-    a = np.array(pairs)
-    return X.correlation(np.c_[rankdata(a[:, 0]), rankdata(a[:, 1])]) if len(a) else np.nan
+    """Rank correlation of two columns."""
+    return X.correlation(ranks(pairs)) if len(pairs) else np.nan
 
 
-def summary(rows: dict[str, list[dict]], offset: dict[str, float]) -> dict:
-    """Every tracker on its own, against the first one, and how far their shifts agree."""
-    out, error, shift, end = {}, {}, {}, {}
-    for kind, people in rows.items():
-        block = dict(people=len(people), pieces=sum(len(p["pieces"]) for p in people))
-        for half in S.HALVES:
-            miss = {p["name"]: [abs(q[half]["webcam"] - q[half]["truth"]) for q in p["pieces"]] for p in people}
-            freed = {p["name"]: [abs(q[half]["without_shift"] - q[half]["truth"]) for q in p["pieces"] if "without_shift" in q[half]] for p in people}
-            error[kind, half] = miss
-            block[half] = dict(
-                error=S.over_people(miss), median_person=float(np.median([np.mean(v) for v in miss.values()])),
-                signed=S.over_people({p["name"]: [q[half]["webcam"] - q[half]["truth"] for q in p["pieces"]] for p in people}),
-                without_shift=S.over_people(freed),
-                gain_without_shift=S.over_people({n: [np.mean(freed[n]) - np.mean(miss[n])] for n in miss if freed[n]}),
-            )
-        for a, side in enumerate(("across", "down")):
-            groups = [np.array([q["shift_cm"][a] for q in p["pieces"]]) for p in people]
-            shift[kind, side] = {p["name"]: float(g.mean()) for p, g in zip(people, groups)}
-            end[kind, side] = {p["name"]: p["end_shift_cm"][a] for p in people if p["end_shift_cm"]}
-            block[side] = dict(
-                repeatability=X.with_interval(groups, X.repeatability), sd_between_people_cm=float(np.std(list(shift[kind, side].values()), ddof=1)),
-                follow=S.over_people({p["name"]: [p["follow"][a]] for p in people}),
-            )
-        block["error_cm"] = S.over_people({p["name"]: [q["error_cm"] for q in p["pieces"]] for p in people})
-        block["left_out_cm"] = S.over_people({p["name"]: [p["left_out_cm"]] for p in people})
-        block["constant_guess_cm"] = S.over_people({p["name"]: [p["constant_guess_cm"]] for p in people})
-        block["end_cm"] = S.over_people({p["name"]: [p["end_cm"]] for p in people if p["end_cm"] is not None})
-        block["stretches"] = {
-            str(n): {k: S.over_people({p["name"]: [p["stretches"][str(n)][i]] for p in people if str(n) in p["stretches"]}) for i, k in enumerate(("measured", "mixed"))}
-            for n in S.STRETCHES if sum(str(n) in p["stretches"] for p in people) >= 5
-        }
-        first, last = str(S.STRETCHES[0]), str(S.STRETCHES[-1])
-        long_enough = [p for p in people if last in p["stretches"]]
-        block["longest_minus_shortest_stretch"] = {
-            k: S.over_people({p["name"]: [p["stretches"][last][i] - p["stretches"][first][i]] for p in long_enough}) for i, k in enumerate(("measured", "mixed"))
-        } if long_enough else {}
-        block["same_people_by_length"] = {n: S.over_people({p["name"]: [p["stretches"][n][0]] for p in long_enough}) for n in (first, last)} if long_enough else {}
-        out[kind] = block
-    worst = sorted(error[LANDMARKS, "left"], key=lambda n: -np.mean(error[LANDMARKS, "left"][n]))[:LARGEST]
-    for kind in rows:
-        if kind == LANDMARKS:
-            continue
-        for half in S.HALVES:
-            mine, first = error[kind, half], error[LANDMARKS, half]
-            out[kind][half]["error_minus_landmarks"] = S.over_people({n: [np.mean(mine[n]) - np.mean(first[n])] for n in mine})
-        few = {n: v for n, v in error[kind, "left"].items() if n not in worst}
-        out[kind]["left"]["error_without_the_four"] = S.over_people(few)
-    out[LANDMARKS]["left"]["error_without_the_four"] = S.over_people({n: v for n, v in error[LANDMARKS, "left"].items() if n not in worst})
-    kinds, agree = [k for k in rows if k not in (PLAIN, AVERAGE)], {}
-    for i, one in enumerate(kinds):
-        for two in kinds[i + 1 :]:
-            for side in ("across", "down"):
-                a, b = shift[one, side], shift[two, side]
-                e, f = end[one, side], end[two, side]
-                entry = dict(
-                    everyone=X.with_interval([(a[n], b[n]) for n in a], rank),
-                    without_the_four=X.with_interval([(a[n], b[n]) for n in a if n not in worst], rank),
-                    at_the_dots_at_the_end=X.with_interval([(e[n], f[n]) for n in e if n in f], rank),
-                    most_possible=float(np.sqrt(np.prod([max(out[k][side]["repeatability"]["value"], 0) for k in (one, two)]))),
-                )
-                if side == "across":
-                    entry["with_the_eye_tracker_corrected"] = X.with_interval([(a[n] + offset[n], b[n] + offset[n]) for n in a], rank)
-                agree[f"{one} and {two}, {side}"] = entry
-    out["agreement_of_shifts"] = agree
-    out["disagreement_as_a_warning"] = {
-        f"{one} and {two}": warning(rows, one, two, error, worst) for i, one in enumerate(kinds) for two in kinds[i + 1 :]
-    }
+def rank_held(rows: list) -> float:
+    """Rank correlation of the first two columns with the third held constant."""
+    a = ranks(rows)
+    if min(np.ptp(a, axis=0)) == 0:
+        return np.nan
+    r = np.corrcoef(a.T)
+    return float((r[0, 1] - r[0, 2] * r[1, 2]) / np.sqrt(max((1 - r[0, 2] ** 2) * (1 - r[1, 2] ** 2), 1e-12)))
+
+
+def answer(found: dict, yes_above: float, no_below: float | None) -> str:
+    if found["low"] > yes_above:
+        return "yes"
+    return "no" if no_below is not None and found["high"] < no_below else "unclear"
+
+
+def middles(people: list[dict], axis: int) -> dict[str, dict[str, float]]:
+    """Each person's offset at the middle of the screen in cm, by task."""
+    found = {p["name"]: {q["task"]: q["middle_cm"][axis] for q in p["pieces"] if q["middle_cm"][axis] is not None} for p in people}
+    return {n: v for n, v in found.items() if v}
+
+
+def alone(people: list[dict], mean_truth: dict[tuple, float]) -> dict:
+    """One tracker on its own: questions 8a, 8b and 8d."""
+    out = dict(people=len(people), pieces=sum(len(p["pieces"]) for p in people))
+    for a, (half, side) in enumerate(zip(S.HALVES, ("across", "down"))):
+        miss = {p["name"]: [abs(q[half]["webcam"] - q[half]["truth"]) for q in p["pieces"]] for p in people}
+        freed = {p["name"]: [abs(q[half]["without_shift"] - q[half]["truth"]) for q in p["pieces"] if "without_shift" in q[half]] for p in people}
+        guess = {p["name"]: [abs(mean_truth[half, q["task"], p["name"]] - q[half]["truth"]) for q in p["pieces"]] for p in people}
+        out[half] = dict(
+            error=S.over_people(miss), median_person=float(np.median([np.mean(v) for v in miss.values()])),
+            signed=S.over_people({p["name"]: [q[half]["webcam"] - q[half]["truth"] for q in p["pieces"]] for p in people}),
+            error_minus_other_people=S.over_people({n: [np.mean(miss[n]) - np.mean(guess[n])] for n in miss}),
+            without_shift=S.over_people(freed),
+        )
+        shift = [np.array([q["shift_cm"][a] for q in p["pieces"]]) for p in people]
+        offset = [np.array(list(v.values())) for v in middles(people, a).values()]
+        several = [g for g in offset if len(g) > 1]
+        size = X.with_interval(several, lasting_size)
+        slope, lasting = S.over_people(slopes(people, a)), answer(size, ONE_CM, ONE_CM)
+        if lasting == "no" and slope["mean"] < 0.5:
+            lasting = "unclear"  # a tracker that always says "centre" has no shift
+        out[side] = dict(
+            follow=S.over_people({p["name"]: [p["follow"][a]] for p in people}), slope=slope,
+            lasting_shift_cm=size, lasting=lasting,
+            repeatability_at_the_middle=X.with_interval(several, X.repeatability), repeatability_of_the_average=of_the_average(offset),
+            repeatability_of_the_average_shift=X.with_interval(shift, X.repeatability),
+        )
+    for key in ("left_out_cm", "constant_guess_cm", "end_cm"):
+        out[key] = S.over_people({p["name"]: [p[key]] for p in people if p[key] is not None})
+    out["error_cm"] = S.over_people({p["name"]: [q["error_cm"] for q in p["pieces"]] for p in people})
+    first, last = str(S.STRETCHES[0]), str(S.STRETCHES[-1])
+    long_enough = [p for p in people if last in p["stretches"]]
+    if len(long_enough) >= 3:
+        left = S.over_people({p["name"]: [p["stretches"][last][0] - p["stretches"][last][1]] for p in long_enough})
+        out["length"] = dict(
+            {f"error_at_{n}_seconds": S.over_people({p["name"]: [p["stretches"][n][0]] for p in long_enough}) for n in (first, last)},
+            left_beyond_chance_at_the_end=left, does_not_go_away=answer(left, 0.0, 0.0),
+        )
     return out
 
 
-def warning(rows: dict, one: str, two: str, error: dict, worst: list[str]) -> dict:
-    """Does a difference between two trackers' left shares tell whose share is far off? It needs no eye tracker."""
-    apart = {p["name"]: float(np.mean([abs(a["left"]["webcam"] - b["left"]["webcam"]) for a, b in zip(p["pieces"], q["pieces"])])) for p, q in zip(rows[one], rows[two])}
-    out = dict(apart=S.over_people({n: [v] for n, v in apart.items()}))
-    for kind in (one, two, AVERAGE):
-        pairs = {n: (apart[n], float(np.mean(error[kind, "left"][n]))) for n in apart}
-        out[kind] = dict(
-            everyone=X.with_interval(list(pairs.values()), rank), without_the_four=X.with_interval([v for n, v in pairs.items() if n not in worst], rank),
+def left_errors(people: list[dict]) -> dict[str, float]:
+    return {p["name"]: float(np.mean([abs(q["left"]["webcam"] - q["left"]["truth"]) for q in p["pieces"]])) for p in people}
+
+
+def together(one: list[dict], two: list[dict], offset: dict[str, float], worst: list[str]) -> dict:
+    """Do two trackers have the shift in the same people? Question 8c."""
+    out = {}
+    for a, side in enumerate(("across", "down")):
+        m, o = middles(one, a), middles(two, a)
+        mean_m, mean_o = ({n: float(np.mean(list(v.values()))) for n, v in d.items()} for d in (m, o))
+        both = [n for n in mean_m if n in mean_o]
+        e, f = ({p["name"]: p["end_shift_cm"][a] for p in t if p["end_shift_cm"]} for t in (one, two))
+        found = X.with_interval([(mean_m[n], mean_o[n]) for n in both], rank)
+        drift = []
+        for n in both:
+            tasks = [k for k in m[n] if k in o[n]]
+            if len(tasks) > 1:
+                pair = np.array([(m[n][k], o[n][k]) for k in tasks])
+                drift.append(pair - pair.mean(0))
+        entry = dict(
+            everyone=found, shared=answer(found, 0.0, HALF),
+            if_the_shift_were_the_same=float(np.sqrt(np.prod([of_the_average([np.array(list(v.values())) for v in d.values()]) for d in (m, o)]))),
+            without_the_four=X.with_interval([(mean_m[n], mean_o[n]) for n in both if n not in worst], rank),
+            at_the_dots_at_the_end=X.with_interval([(e[n], f[n]) for n in e if n in f], rank),
+            from_piece_to_piece_within_a_person=X.with_interval(drift, lambda v: X.correlation(np.concatenate(v))),
         )
-    order = sorted(apart, key=lambda n: -apart[n])
-    out["place_of_the_four"] = sorted(order.index(n) + 1 for n in worst)
+        if side == "across":
+            entry["with_the_eye_tracker_corrected"] = X.with_interval([(mean_m[n] + offset[n], mean_o[n] + offset[n]) for n in both], rank)
+        out[side] = entry
+    return out
+
+
+def below_the_others(people: list[dict]) -> dict[str, float]:
+    """How far a person's left share by the webcam lies below that of the others in the same tasks. Needs one tracker only."""
+    by_task: dict[str, dict[str, float]] = {}
+    for p in people:
+        for q in p["pieces"]:
+            by_task.setdefault(q["task"], {})[p["name"]] = q["left_all_webcam_time"]
+    out = {}
+    for p in people:
+        gaps = [np.mean([v for n, v in by_task[q["task"]].items() if n != p["name"]]) - q["left_all_webcam_time"] for q in p["pieces"] if len(by_task[q["task"]]) > 1]
+        out[p["name"]] = float(np.mean(gaps))
+    return out
+
+
+def warning(one: list[dict], two: list[dict] | None) -> dict:
+    """What a webcam user could see without an eye tracker, against the error of the first tracker's left share. Question 8e."""
+    error, below = left_errors(one), below_the_others(one)
+    out = dict(one_tracker_alone=X.with_interval([(below[n], error[n]) for n in error], rank))
+    if two:
+        other = {p["name"]: {q["task"]: q["left_all_webcam_time"] for q in p["pieces"]} for p in two}
+        apart = {p["name"]: float(np.mean([abs(q["left_all_webcam_time"] - other[p["name"]][q["task"]]) for q in p["pieces"]])) for p in one}
+        added = X.with_interval([(apart[n], error[n], below[n]) for n in error], rank_held)
+        out.update(
+            difference_between_the_two=S.over_people({n: [v] for n, v in apart.items()}),
+            difference_and_error=X.with_interval([(apart[n], error[n]) for n in error], rank),
+            what_the_second_tracker_adds=added, adds="yes" if added["low"] > 0 else "not shown",
+        )
+    return out
+
+
+def summary(rows: dict[str, list[dict]], offset: dict[str, float]) -> dict:
+    """All answers to question 8 from the rows of every tracker."""
+    names = [p["name"] for p in rows[LANDMARKS]]
+    if any([p["name"] for p in people] != names for people in rows.values()):
+        raise ValueError("the trackers do not have the same people")
+    truth: dict[tuple, dict[str, float]] = {}
+    for p in rows[LANDMARKS]:
+        for q in p["pieces"]:
+            for half in S.HALVES:
+                truth.setdefault((half, q["task"]), {})[p["name"]] = q[half]["truth"]
+    mean_truth = {(h, t, n): float(np.mean([v for m, v in d.items() if m != n])) if len(d) > 1 else 0.5 for (h, t), d in truth.items() for n in d}
+    out = {kind: alone(people, mean_truth) for kind, people in rows.items()}
+    first = left_errors(rows[LANDMARKS])
+    worst = sorted(first, key=lambda n: -first[n])[:LARGEST]
+    for kind, people in rows.items():
+        offsets, mine = middles(people, 0), left_errors(people)
+        out[kind]["the_four_of_the_first_tracker"] = dict(
+            left_error=sorted(mine[n] for n in worst), offset_at_the_middle_cm=sorted(float(np.mean(list(offsets[n].values()))) for n in worst if n in offsets))
+        if kind != LANDMARKS:
+            for half in S.HALVES:
+                pairs = {p["name"]: [np.mean([abs(q[half]["webcam"] - q[half]["truth"]) for q in t["pieces"]]) for t in (p, f)] for p, f in zip(people, rows[LANDMARKS])}
+                found = S.over_people({n: [a - b] for n, (a, b) in pairs.items()})
+                out[kind][half]["error_minus_landmarks"] = found
+                out[kind][half]["against_landmarks"] = {"yes": "clearly worse", "no": "clearly better"}.get(answer(found, 0.0, 0.0), "no clear difference")
+    kinds = [k for k in rows if k not in (PLAIN, AVERAGE)]
+    pairs = [(a, b) for i, a in enumerate(kinds) for b in kinds[i + 1 :]]
+    out["same_people"] = {f"{a} and {b}": together(rows[a], rows[b], offset, worst) for a, b in pairs}
+    out["warning"] = dict(alone=warning(rows[LANDMARKS], None), **{f"{a} and {b}": warning(rows[a], rows[b]) for a, b in pairs if a == LANDMARKS})
     return out
 
 
@@ -302,19 +423,29 @@ def eye_tracker_offset(p: A.Person) -> float:
 def compare(folder: Path, eyes: Path, network: Path | None, step: str) -> dict:
     choices = json.loads(CHOICES.read_text(encoding="utf-8"))
     rows: dict[str, list[dict]] = {}
-    offset = {}
+    offset, empty = {}, 0
     for p in people_of(folder, step):
         offset[p.name] = eye_tracker_offset(p)
         grey, c = load_eyes(eyes, folder, p), choices[PIXELS]
+        seen = np.isfinite(p.features[:, 0])
+        empty += int((seen & ((grey[:, :60] == 255).all(1) | (grey[:, 60:] == 255).all(1))).sum())
         sessions = {LANDMARKS: run(p, p.features, LAND), PIXELS: run(p, grey, Setting(c["spread"], c["ridge"])), PLAIN: run(p, grey, WEBGAZER)}
         if network:
             c = choices[NETWORK]
-            sessions[NETWORK] = run(p, load_network(network, p)[c["features"]], Setting(c["spread"], c["ridge"]))
-        sessions[AVERAGE] = average([sessions[k] for k in (LANDMARKS, PIXELS, NETWORK) if k in sessions])
+            sessions[NETWORK] = run(p, load_network(network, folder, p)[c["features"]], Setting(tuple(c["spread"]) if isinstance(c["spread"], list) else c["spread"], c["ridge"]))
+        for kind, s in sessions.items():
+            if not np.array_equal(np.isfinite(s.points[:, 0]), seen):
+                raise ValueError(f"{p.name}: {kind} is missing in other frames than the first tracker")
+        good = [k for k in (LANDMARKS, PIXELS, NETWORK) if k in sessions and choices[k]["gate"]["passed"]]
+        if len(good) > 1:
+            sessions[AVERAGE] = average([sessions[k] for k in good])
         for kind, s in sessions.items():
             rows.setdefault(kind, []).append(score(p, s))
     (Path(eyes) / f"rows_trackers_{step}.json").write_text(json.dumps(rows), encoding="utf-8")
-    return summary(rows, offset)
+    out = summary(rows, offset)
+    out["entry_check_passed"] = {k: choices[k]["gate"]["passed"] for k in rows if k != AVERAGE}
+    out["frames_with_an_eye_that_has_no_size"] = empty
+    return out
 
 
 def main() -> None:

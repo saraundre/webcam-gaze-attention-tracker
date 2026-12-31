@@ -28,7 +28,7 @@ from .eye_pixels import LANDMARK_SCALE
 
 # Corners of the right eye, of the left eye (person's own sides) and of the nose, on the face
 # model that comes with the ETH-XGaze data (mm; x right, y down, z away from the camera),
-# and the MediaPipe landmarks at the same places.
+# and the nearest MediaPipe landmarks.
 FACE_MM = np.array([
     (-46.5095, -38.3271, 36.4160), (-17.7607, -32.5852, 29.0762), (18.0439, -30.9568, 29.0630), (44.7376, -34.1079, 36.7324),
     (-10.6117, 12.9583, 21.6228), (11.2896, 13.8642, 21.8379),

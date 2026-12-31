@@ -5,7 +5,7 @@
 WebGazer cuts out each eye, shrinks it to 10 by 6 pixels, turns it grey, evens
 out the brightness and uses the 120 numbers in a ridge regression. This is an
 independent version in Python, checked against the original in a browser
-(tests/test_eye_pixels.py).
+(tests/test_trackers.py).
 
 The step above goes through the videos once more, over exactly the frames of
 video_study.dataset. It keeps the small grey eyes, the face landmarks and the
