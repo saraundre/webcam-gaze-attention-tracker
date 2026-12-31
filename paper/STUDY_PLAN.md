@@ -214,3 +214,66 @@ of 1 cm. Two of the other windows would have passed this limit, but the rule doe
 clicks of the 33 people were not opened and no webcam estimate was compared with a click, so this says
 nothing about whether clicks would repair the shares. A later study would have to allow for people looking
 to the left of what they click. Numbers: `results/click_check.json`, code: `video_study/click_check.py`.
+
+## Question 8, added 1 January 2027: is the lasting error a fault of one program?
+
+**Status.** Written after all results above were known, for the same 33 people. No gaze point of another
+tracker had been calculated for anybody. Code: `video_study/eye_pixels.py`, `video_study/trackers.py`.
+
+**Why.** Everything above rests on one webcam method. The shift that stays with a person could come from
+this method, or from what every method has to work with: the person, the camera, the seat and nine clicks.
+The recordings allow a test, because any other method can be run on the same videos.
+
+**Trackers.** All of them get the same frames, the same nine clicked dots, the same rule for closed eyes
+and the same analysis code.
+
+1. *Landmarks.* The method of this repository, unchanged.
+2. *Eye pixels.* The method used by WebGazer: each eye is cut out along the lids, shrunk to 10 by 6 pixels,
+   turned grey, its brightness evened out, and the 120 numbers go into a ridge regression. This is our own
+   version in Python. The brightness step gives the same numbers as WebGazer's own function in Chrome, and
+   the small grey eyes differ by about 2 of 255 grey levels. It learns from the nine dots only. WebGazer
+   itself goes on learning from every click, and its built-in setting (ridge 0.00001, no free level) is
+   reported next to ours.
+3. *A neural network.* A public network that was trained on other people to read the direction of gaze
+   from a picture of the face, followed by a small ridge regression to the screen. Which network, and how
+   its input is prepared, is added below before it is run.
+
+**Choices, on the first group only.** Ridge strength, and for the network also the form of its output. The
+setting with the smallest distance from the nine dots at the end is taken. The places of these dots are
+known without an eye tracker, and they cover the whole screen, so the choice does not reward a tracker
+that calls everything the centre. The first tracker's settings came from another dataset, so this rule
+favours the new ones.
+
+**Entry check, on the first group.** A tracker goes on to the questions below only if
+
+- its distance from left-out dots at the start is smaller than that of a guess at the centre of the other
+  dots, and
+- its sideways gaze goes with the eye tracker's from moment to moment with an average correlation of at
+  least 0.5.
+
+If it fails, this is reported and its results on the 33 people are shown without conclusions.
+
+**Questions on the 33 people.** Averages and intervals over people, as before.
+
+- *8a. Error.* The error of the left share for each tracker, and its difference from the first tracker in
+  the same people. The top half is second.
+- *8b. Is there a lasting shift?* The part of the variation of the sideways shift that lies between people.
+  Yes if the 95% interval lies above 0.5, no if it lies below, otherwise unclear. With it, the error after
+  taking away the shift of the person's other pieces.
+- *8c. Do two trackers have the shift in the same people?* Rank correlation over people of the average
+  sideways shift. Yes if the interval lies above 0.3, no if it lies below, otherwise unclear. It is shown
+  with and without the four people with very large errors, next to the largest value that the repeatability
+  of the two shifts allows. "Yes" would mean that changing the program alone does not remove the shift. It
+  would not tell which of the person, the camera, the seat or the clicks it comes from. Both shifts are
+  measured against the same eye tracker, so an error of the eye tracker would make them look alike. Two
+  checks: the correlation after correcting the eye tracker by its own offset at the clicked dots, and the
+  correlation of the misses at the dots at the end, which need no eye tracker.
+- *8d. Length.* The error at 10 and at 320 seconds in the people who have both.
+- *8e. A warning without an eye tracker.* If two trackers err in different people, a difference between
+  their left shares would tell whose share is far off. This is what the calibration could not do (question
+  3). Rank correlation over people between that difference and the error of the first tracker's share. Yes
+  if the interval lies above zero. The first two trackers are the main pair.
+- Also reported: the average of the trackers' gaze points, as a tracker of its own.
+
+**What would change the message of the paper.** A tracker whose left error is clearly smaller and whose
+shift does not last. That would become the main news.

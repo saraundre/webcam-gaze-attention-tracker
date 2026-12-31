@@ -101,7 +101,7 @@ def end_points(p: Person) -> tuple[np.ndarray, np.ndarray]:
     longer than it did. Frames after three seconds belong to the next dot.
     """
     if not len(p.final):
-        return np.empty((0, len(COLUMNS))), np.empty((0, 2))
+        return np.empty((0, p.features.shape[1])), np.empty((0, 2))
     changed = np.any(np.diff(p.final[:, 1:], axis=0) != 0, axis=1)
     first = np.r_[0, np.flatnonzero(changed) + 1]
     stop = np.minimum(np.r_[p.final[first[1:], 0], p.final[-1, 0]], p.final[first, 0] + DOT_SECONDS)
@@ -111,7 +111,7 @@ def end_points(p: Person) -> tuple[np.ndarray, np.ndarray]:
         if use.sum() >= 5:
             rows.append(np.median(p.features[use], axis=0))
             targets.append(p.final[k, 1:])
-    return np.array(rows).reshape(-1, len(COLUMNS)), np.array(targets).reshape(-1, 2)
+    return np.array(rows).reshape(-1, p.features.shape[1]), np.array(targets).reshape(-1, 2)
 
 
 def left_out_errors(x: np.ndarray, y: np.ndarray, ridge: float) -> np.ndarray:
