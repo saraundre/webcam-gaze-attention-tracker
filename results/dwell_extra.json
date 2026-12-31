@@ -463,6 +463,66 @@
   "webcam_distance_from_the_end_dots_cm_median": 5.054384960936394,
   "webcam_distance_in_tasks_cm_median": 4.515727947996553
  },
+ "smaller_areas": {
+  "error_of_the_area_looked_at_most": {
+   "two halves": {
+    "mean": 0.08394860407096834,
+    "low": 0.055414265329919415,
+    "high": 0.1167983387044323,
+    "people": 33
+   },
+   "three columns": {
+    "mean": 0.14076249129240553,
+    "low": 0.11456971865445789,
+    "high": 0.16888282175668437,
+    "people": 33
+   },
+   "four quarters": {
+    "mean": 0.19099993575783403,
+    "low": 0.15403041571426504,
+    "high": 0.23050801650853012,
+    "people": 33
+   },
+   "nine fields": {
+    "mean": 0.18098332108788623,
+    "low": 0.14889628134566577,
+    "high": 0.21975311112071322,
+    "people": 33
+   }
+  },
+  "time_put_into_a_wrong_area": {
+   "two halves": {
+    "mean": 0.08394860407096834,
+    "low": 0.055414265329919415,
+    "high": 0.1167983387044323,
+    "people": 33
+   },
+   "three columns": {
+    "mean": 0.16303872730789476,
+    "low": 0.13577803086541743,
+    "high": 0.19317401775433599,
+    "people": 33
+   },
+   "four quarters": {
+    "mean": 0.2587798583405921,
+    "low": 0.21371750838646988,
+    "high": 0.30549295026331785,
+    "people": 33
+   },
+   "nine fields": {
+    "mean": 0.33455234122417093,
+    "low": 0.29503017677454557,
+    "high": 0.3790686283940395,
+    "people": 33
+   }
+  },
+  "left_error_after_removing_the_average_shift_of_the_other_people": {
+   "mean": 0.07400777945237884,
+   "low": 0.051672959052934515,
+   "high": 0.09988264807426342,
+   "people": 33
+  }
+ },
  "bars_that_miss": {
   "left": {
    "new error at every point": 154,
