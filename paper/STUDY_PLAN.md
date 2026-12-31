@@ -234,12 +234,17 @@ and the same analysis code.
    the small grey eyes differ by about 2 of 255 grey levels. It learns from the nine dots only. WebGazer
    itself goes on learning from every click, and its built-in setting (ridge 0.00001, no free level) is
    reported next to ours.
-3. *A neural network.* A public network that was trained on other people to read the direction of gaze
-   from a picture of the face, followed by a small ridge regression to the screen. Which network, and how
-   its input is prepared, is added below before it is run.
+3. *A neural network.* UniGaze (Qin et al., 2026), a public network that reads the direction of gaze from a
+   picture of the face. It was trained by its authors on five other collections of people. We use the ViT-B/16
+   joint version, unchanged. Each face is first turned upright and brought to the same distance (Zhang et
+   al., 2018), with the picture's width as a guess for the webcam's unknown focal length. The network gives a
+   line of sight. Its output is used in one of two forms: the two angles, or the point where the line meets
+   the plane of the webcam, which also takes into account where the head is. A small ridge regression on the
+   nine dots leads from there to the screen. Code: `video_study/network.py`. On random input it gives the
+   same output as the vision transformer of the timm library with the same weights.
 
 **Choices, on the first group only.** Ridge strength, and for the network also the form of its output. The
-setting with the smallest distance from the nine dots at the end is taken. The places of these dots are
+setting with the smallest distance from the nine dots at the end is taken (nine ridge values from 0.01 to 100). The places of these dots are
 known without an eye tracker, and they cover the whole screen, so the choice does not reward a tracker
 that calls everything the centre. The first tracker's settings came from another dataset, so this rule
 favours the new ones.

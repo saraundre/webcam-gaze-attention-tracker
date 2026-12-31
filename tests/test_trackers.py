@@ -11,6 +11,7 @@ from gaze.calibration import fit
 from tests.test_video_study import simulated_person
 from video_study import analyse as A
 from video_study import eye_pixels as E
+from video_study import network as N
 from video_study import trackers as T
 
 # Simulated pictures put through WebGazer's own functions in Chrome 159.
@@ -38,6 +39,38 @@ class EyePixelTests(unittest.TestCase):
     def test_parts_outside_the_picture_are_black(self):
         patch = E.cut_out(np.full((10, 10, 3), 200, np.uint8), (-2, 8, 4, 4))
         self.assertEqual(patch[:, :, 0].tolist(), [[0, 0, 200, 200]] * 2 + [[0] * 4] * 2)
+
+
+class NetworkTests(unittest.TestCase):
+    """The way from the picture to the network and back. The network itself is not needed here."""
+
+    def setUp(self):
+        import cv2
+
+        self.cam = N.camera(640, 480)
+        self.rotation = cv2.Rodrigues(np.array([0.1, -0.2, 0.05]))[0]
+        place = np.array([80.0, -40.0, 600.0])
+        self.face = N.FACE_MM @ self.rotation.T + place
+        seen = self.face @ self.cam.T
+        self.points = seen[:, :2] / seen[:, 2:]
+        self.sight = np.array([0.2, 0.1, -1.0]) / np.linalg.norm([0.2, 0.1, -1.0])
+
+    def test_head_is_found_from_six_points(self):
+        rotation, middle = N.find_head(self.points, self.cam)
+        np.testing.assert_allclose(rotation, self.rotation, atol=1e-6)
+        np.testing.assert_allclose(middle, (self.face[:4].mean(0) + self.face[4:].mean(0)) / 2, atol=1e-4)
+
+    def test_face_lands_in_the_middle_of_the_new_picture(self):
+        rotation, middle = N.find_head(self.points, self.cam)
+        _, change = N.upright_view(rotation, middle, self.cam)
+        spot = change @ (self.cam @ middle / middle[2])
+        np.testing.assert_allclose(spot[:2] / spot[2], N.SIZE / 2, atol=1e-6)
+
+    def test_line_of_sight_comes_back_unchanged(self):
+        turn, _ = N.upright_view(*N.find_head(self.points, self.cam), self.cam)
+        v = turn @ -self.sight
+        angles = np.array([np.arcsin(v[1]), np.arctan2(v[0], v[2])])
+        np.testing.assert_allclose(N.direction(angles, turn), self.sight, atol=1e-9)
 
 
 class TrackerTests(unittest.TestCase):
