@@ -186,9 +186,9 @@ def choose(persons: list[A.Person], sets: list[dict], forms: dict[str, float | t
         row = list(RIDGES)
         while True:
             best = min(row, key=lambda r: distance(name, r))
-            if best == row[0] and best > 1e-6:
+            if best == row[0] and best > 2e-6:
                 row.insert(0, best / 10)
-            elif best == row[-1] and best < 1e6:
+            elif best == row[-1] and best < 9e5:
                 row.append(best * 10)
             else:
                 break
@@ -261,7 +261,7 @@ def in_true_gaze(people: list[tuple]) -> float:
 
 
 def common_to_all(people: list[tuple]) -> float:
-    """The average shift of the border over all people, in cm of true gaze."""
+    """How far the estimates lie to one side on average over all people, in cm of true gaze (the border lies as far to the other side)."""
     slope = np.mean([s.mean() for _, s in people])
     return float(np.mean([m.mean() for m, _ in people]) / slope) if slope > 0 else np.nan
 
@@ -271,6 +271,8 @@ def is_lasting(size: dict, common: dict, slope: float) -> str:
     found = answer(size, ONE_CM, ONE_CM)
     if slope < SEES_HALF:
         return "unclear, sees too little of a movement"
+    if found == "no" and (common["low"] > ONE_CM or common["high"] < -ONE_CM):
+        return "a lasting shift that is common to all people"
     if found == "no" and not (common["low"] > -ONE_CM and common["high"] < ONE_CM):
         return "unclear, a shift common to all people is not ruled out"
     return found

@@ -127,6 +127,8 @@ class TrackerTests(unittest.TestCase):
         small, zero, large = dict(low=0.2, high=0.8), dict(low=-0.4, high=0.4), dict(low=1.2, high=2.5)
         self.assertEqual(T.is_lasting(small, zero, 0.8), "no")
         self.assertIn("common", T.is_lasting(small, large, 0.8))
+        self.assertEqual(T.is_lasting(small, dict(low=1.2, high=2.0), 0.8), "a lasting shift that is common to all people")
+        self.assertIn("not ruled out", T.is_lasting(small, dict(low=0.2, high=2.0), 0.8))
         self.assertIn("too little", T.is_lasting(large, zero, 0.4))
         self.assertEqual(T.is_lasting(large, zero, 0.8), "yes")
 
@@ -150,6 +152,26 @@ class TrackerTests(unittest.TestCase):
         finally:
             X.DRAWS = before
         self.assertGreater(found["difference_and_error"]["value"], 0.3)
+        self.assertEqual(found["adds"], "not shown")
+
+    def test_a_tracker_with_errors_of_its_own_that_match_nothing_adds_nothing(self):
+        """The second tracker says the task's average plus chance, so the answer rests on a real number."""
+        rng, one, two = np.random.default_rng(6), [], []
+        for k in range(33):
+            pieces = []
+            for q in range(6):
+                truth = np.clip(rng.normal(0.8, 0.15), 0, 1)
+                seen = float(np.clip(truth - abs(rng.normal(0, 0.12)) * (k % 5 == 0) * 3 + rng.normal(0, 0.04), 0, 1))
+                pieces.append(dict(task=str(q), left_all_webcam_time=seen, left=dict(webcam=seen, truth=truth)))
+            one.append(dict(name=str(k), pieces=pieces))
+            two.append(dict(name=str(k), pieces=[dict(q, left_all_webcam_time=float(0.8 + rng.normal(0, 0.05))) for q in pieces]))
+        before, X.DRAWS = X.DRAWS, 300
+        try:
+            found = T.warning(one, two)
+        finally:
+            X.DRAWS = before
+        numbers = [found["what_the_second_tracker_adds"][k] for k in ("value", "low", "high")]
+        self.assertTrue(np.isfinite(numbers).all())
         self.assertEqual(found["adds"], "not shown")
 
     def test_lasting_size_leaves_out_the_scatter_between_pieces(self):

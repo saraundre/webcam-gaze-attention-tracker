@@ -248,10 +248,10 @@ MediaPipe.
    transformer of the timm library with the same weights.
 
 **Choices, on the first group only.** Ridge strength (nine values from 0.01 to 100; if the best is the first
-or the last, the row goes on in steps of ten, at most to 0.000001 and 1000000), and for the network also the form of its output. The setting
-with the smallest distance from the nine dots at the end is taken. The places of these dots are known
-without an eye tracker, and they cover the whole screen, so the choice does not reward a tracker that calls
-everything the centre. Our tracker keeps its setting from another dataset. What the same rule would have
+or the last, the row goes on in steps of ten, at most to 0.000001 and 1000000), and for the network also the
+form of its output. The setting with the smallest distance from the nine dots at the end is taken. The places
+of these dots are known without an eye tracker, and they cover the whole screen, so the choice does not reward
+a tracker that calls everything the centre. Our tracker keeps its setting from another dataset. What the same rule would have
 chosen for it is shown, so that a disadvantage would be seen. The distance from the dots at the end is the
 measure that favours the new trackers most. No conclusion rests on it.
 
@@ -293,8 +293,9 @@ and the sideways direction decide, the top half and the other direction are seco
   Two conditions. An answer counts only for a tracker that shows at least half of a sideways movement,
   because the division is unstable below that. And a no counts only if the average shift of the border over all
   people also has an interval between -1 and 1 cm, because a shift that everybody has in the same direction
-  lasts just as long and does not show in the spread between people. For our tracker this average is 1.2 cm
-  (0.2 to 2.2) to the right.
+  lasts just as long and does not show in the spread between people. If that interval lies wholly beyond 1 cm
+  on one side, the tracker is said to have a lasting shift that is common to all people. The estimates of our
+  tracker lie on average 1.2 cm (0.2 to 2.2) too far to the right, so its border lies that far to the left.
 
   In simulations with 32 people and six pieces each, a true spread of 1.8 cm gives a yes in 88% of the cases
   and one of 0.5 cm a no in 95%, if the shifts are normally distributed. If a few people have most of the
@@ -303,7 +304,7 @@ and the sideways direction decide, the top half and the other direction are seco
   after taking away the shift of the person's other pieces are given next to it, without a rule.
 - *8c. Do two trackers have the shift in the same people?* Rank correlation over people of the average
   offset at the middle. Yes, shared in part, if the interval lies above 0. No, not mainly shared, if it lies
-  below 0.5. Otherwise unclear. In simulations with 33 people this gives a no in 80% of the cases if the
+  below 0.5. Otherwise unclear. If both hold, yes goes first. In simulations with 33 people this gives a no in 80% of the cases if the
   offsets have nothing in common, and a yes in 76% if their true correlation is 0.5 and in 93% if it is 0.6.
   All people count. The value without the four people with very large errors is only a description, because
   they were picked by our tracker's error. It is shown next to the value one would expect if both trackers
@@ -342,14 +343,15 @@ and the sideways direction decide, the top half and the other direction are seco
 2. *8b no:* the lasting shift is small with this program, so a shift as large as ours can be avoided with these
    videos. If 8c is yes, the small rest sits in part in the same people as ours.
 3. *8b unclear:* nothing is said about the size, and 8c is given as a description of who has the shift.
-4. If the two new trackers differ in 8b, both are reported, and the sentence is that the size of the lasting
-   shift depends on the program.
+4. If one new tracker gets a yes and the other a no in 8b, both are reported, and the sentence is that the
+   size of the lasting shift depends on the program. If one of them is unclear, each is read by itself, and
+   nothing is said about a difference between them.
 5. 8d is read alone. A drift within a session can also give a yes there, so 8d yes together with 8b no is no
    contradiction.
 6. 8c says who has the shift, not how large it is.
 
 A sentence about webcam trackers in general is written only if both new trackers pass the entry check and
-give the same answer, and it says that three programs were tested.
+get the same yes or the same no in 8b, and it says that three programs were tested.
 
 **What would change the message of the paper.** A tracker that is clearly better in 8a and gets a no in 8b.
 That would become the main news.
