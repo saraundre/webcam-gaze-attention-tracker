@@ -209,6 +209,40 @@ def shift_checks(folder: Path, people: list[dict]) -> dict:
     )
 
 
+AREAS = {"two halves": (2, 1), "three columns": (3, 1), "four quarters": (2, 2), "nine fields": (3, 3)}  # columns, rows
+
+
+def shares_of_areas(points: np.ndarray, seconds: np.ndarray, columns: int, rows: int) -> np.ndarray:
+    """Share of time in every field of a grid. Points beside the screen count for the nearest field."""
+    x, y = ((points[:, a] * n).astype(int).clip(0, n - 1) for a, n in ((0, columns), (1, rows)))
+    return np.bincount(y * columns + x, weights=seconds, minlength=columns * rows) / seconds.sum()
+
+
+def smaller_areas(folder: Path, people: list[dict]) -> dict:
+    """The error when the screen is cut into more than two parts, and whether the shift of other people would do instead of one's own."""
+    most, wrong = ({name: {} for name in AREAS} for _ in range(2))
+    kept, sideways = {}, {}
+    for person in people:
+        p = A.load(folder, person["name"])
+        model = fit(*A.calibration_points(p), DEFAULT_FEATURES, DEFAULT_RIDGE)
+        found = [(model.predict(p.features[q["rows"]]), p.tobii[q["rows"]], q["seconds"]) for q in A.pieces(p)]
+        for name, grid in AREAS.items():
+            pairs = [(shares_of_areas(g, w, *grid), shares_of_areas(t, w, *grid)) for g, t, w in found]
+            most[name][p.name] = [float(abs(a - b)[b.argmax()]) for a, b in pairs]
+            wrong[name][p.name] = [float(abs(a - b).sum() / 2) for a, b in pairs]
+        kept[p.name] = (found, p.screen_cm[0])
+        sideways[p.name] = float(np.mean([np.average(g[:, 0] - t[:, 0], weights=w) for g, t, w in found]) * p.screen_cm[0])
+    left = {}
+    for name, (found, width) in kept.items():
+        others = np.mean([v for n, v in sideways.items() if n != name]) / width
+        left[name] = [abs(A.share(g[:, 0] - others, w, 0) - A.share(t, w, 0)) for g, t, w in found]
+    return dict(
+        error_of_the_area_looked_at_most={n: S.over_people(v) for n, v in most.items()},
+        time_put_into_a_wrong_area={n: S.over_people(v) for n, v in wrong.items()},
+        left_error_after_removing_the_average_shift_of_the_other_people=S.over_people(left),
+    )
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("folder", type=Path)
@@ -256,6 +290,7 @@ def main() -> None:
     choices = json.loads(S.CHOICES.read_text(encoding="utf-8"))
     result["largest_left_errors"] = largest_errors(folder, people, choices)
     result["reference"] = reference_checks(folder, people)
+    result["smaller_areas"] = smaller_areas(folder, people)
     result["shift"]["error_by_length_with_the_shift_from_other_time"] = shift_from_other_time(folder, people)
     result["bars_that_miss"] = {
         h: {b: int(sum(1 - S.scores(S.bars_of(q[h], choices[h])[b], q[h]["truth"])[1] for p in people for q in p["pieces"])) for b in S.BARS}

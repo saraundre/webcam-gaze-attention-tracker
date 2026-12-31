@@ -248,7 +248,7 @@ MediaPipe.
    transformer of the timm library with the same weights.
 
 **Choices, on the first group only.** Ridge strength (nine values from 0.01 to 100; if the best is the first
-or the last, the row goes on until it is not), and for the network also the form of its output. The setting
+or the last, the row goes on in steps of ten, at most to 0.000001 and 1000000), and for the network also the form of its output. The setting
 with the smallest distance from the nine dots at the end is taken. The places of these dots are known
 without an eye tracker, and they cover the whole screen, so the choice does not reward a tracker that calls
 everything the centre. Our tracker keeps its setting from another dataset. What the same rule would have
@@ -258,13 +258,15 @@ measure that favours the new trackers most. No conclusion rests on it.
 **Entry check, on the first group.** A tracker goes on to the questions below only if
 
 - its distance from left-out dots at the start is smaller than that of a guess at the centre of the other
-  dots, and
+  dots,
 - its sideways gaze goes with the eye tracker's from moment to moment with an average correlation of at
-  least 0.5.
+  least 0.5, and
+- it shows at least a quarter of a sideways movement (the average slope against the eye tracker), because a
+  tracker that nearly always says "centre" can pass the other two.
 
-Passing means that a tracker follows the gaze, not that it is accurate. How much of a sideways movement it
-sees (the slope against the eye tracker) is reported with it. If a tracker fails, this is reported and its
-results on the 33 people are shown without conclusions.
+Passing means that a tracker follows the gaze, not that it is accurate. If a tracker fails, this is reported
+and its results on the 33 people are shown as numbers without conclusions. The same holds for WebGazer's
+built-in setting and for the average of the trackers.
 
 **Questions on the 33 people.** Averages and intervals over people, as before. Our tracker is compared with
 each new one. These two pairs are the main ones, the pair of the two new trackers is second. The left half
@@ -275,38 +277,56 @@ and the sideways direction decide, the top half and the other direction are seco
   lies above. With 33 people only a large gain can be found, so an interval that holds zero does not mean
   that two trackers are equally good. The difference from the average of the other people (question 2) is
   given for every tracker.
-- *8b. Is there a lasting shift, and how large is it?* The number that decides is the size of the lasting
-  shift: how much the sideways offset at the middle of the screen differs between people (standard deviation
-  in cm), once the scatter between a person's own pieces is taken out. Yes if the 95% interval lies above
-  1 cm, no if it lies below, otherwise unclear. A shift of 1 cm changes a left share by about 3 points in
-  these recordings. Our tracker has 2.2 cm (1.4 to 2.8). A no counts only for a tracker that sees at least
-  half of a sideways movement, because one that always says "centre" has no shift and is of no use. The
-  offset at the middle is used, and not the average shift, because a tracker that pulls everything towards
-  the centre gets a different average shift in every task even if its offset never changes. The part of the
-  variation that lies between people and the error after taking away the shift of the person's other pieces
-  are given next to it, without a rule. In simulations with 32 people and six pieces each, a true size of
-  1.8 cm gives a yes in 92% of the cases and one of 0.5 cm a no in 98%, and these intervals hold the true
-  size in 88 to 91% of the cases, so they are somewhat too narrow.
+- *8b. Is there a lasting shift, and how large is it?* The number that decides is how far the lasting shift
+  moves the border between the left and the right half, in cm of true gaze. It is the spread between people
+  (standard deviation) of the sideways offset at the middle of the screen, once the scatter between a
+  person's own pieces is taken out, divided by the tracker's average slope. Yes if the 95% interval lies above
+  1 cm, no if it lies below, otherwise unclear. A border that is off by 1 cm changes a left share by about 3
+  points in these recordings. Our tracker has 2.7 cm (1.8 to 3.5).
+
+  Why this number: a tracker that pulls everything towards the centre gets a different average shift in every
+  task even if its offset never changes, so the offset at the middle is used. A tracker that shows only half
+  of every movement also shows only half of its offset, while its border is as far off as before, so the
+  offset is divided by the slope. Pieces with a true left share between 5 and 95% count, from people with at
+  least two of them (32 people).
+
+  Two conditions. An answer counts only for a tracker that shows at least half of a sideways movement,
+  because the division is unstable below that. And a no counts only if the average shift of the border over all
+  people also has an interval between -1 and 1 cm, because a shift that everybody has in the same direction
+  lasts just as long and does not show in the spread between people. For our tracker this average is 1.2 cm
+  (0.2 to 2.2) to the right.
+
+  In simulations with 32 people and six pieces each, a true spread of 1.8 cm gives a yes in 88% of the cases
+  and one of 0.5 cm a no in 95%, if the shifts are normally distributed. If a few people have most of the
+  shift, as with our tracker, a yes is rarer. These intervals hold the true size in about 88 to 92% of the
+  cases, so they are somewhat too narrow. The part of the variation that lies between people and the error
+  after taking away the shift of the person's other pieces are given next to it, without a rule.
 - *8c. Do two trackers have the shift in the same people?* Rank correlation over people of the average
   offset at the middle. Yes, shared in part, if the interval lies above 0. No, not mainly shared, if it lies
   below 0.5. Otherwise unclear. In simulations with 33 people this gives a no in 80% of the cases if the
   offsets have nothing in common, and a yes in 76% if their true correlation is 0.5 and in 93% if it is 0.6.
   All people count. The value without the four people with very large errors is only a description, because
   they were picked by our tracker's error. It is shown next to the value one would expect if both trackers
-  had exactly the same offsets, given how steady each person's average is. Two checks: the correlation after
-  correcting the eye tracker by its own offset at the clicked dots, and the correlation of the misses at the
-  dots at the end, which need no eye tracker. Second: do the two offsets also move together from piece to
-  piece within a person?
+  had exactly the same offsets and their changes from piece to piece had nothing in common, given how steady
+  each person's average is. Two checks: the correlation after correcting the eye tracker by its own offset at
+  the clicked dots, and the correlation of the misses at the dots at the end, which need no eye tracker. The
+  first check can change little, since the eye tracker's offset differs by only 0.4 cm between people. It also
+  takes out the effect of people who look beside the dot they click. Second: do the two offsets also move
+  together from piece to piece within a person?
 - *8d. Length.* The error of the left share at 320 seconds, minus the error that the same misses give in
-  random order, in the people who have both. If the interval lies above zero, part of the error does not go
-  away with a longer recording. Our tracker has 4.9 points (2.8 to 7.7).
+  random order, in the people who have both. If the interval lies above zero, more error is left after 320
+  seconds than independent misses would leave. Our tracker has 4.9 points (2.8 to 7.7).
 - *8e. A warning without an eye tracker.* If two trackers err in different people, a difference between
   their left shares could tell whose share is far off. Part of this comes for free. In these tasks people
   look left, so a low left share is a warning already with one tracker: how far a person's share lies below
   that of the others in the same tasks goes with the error of our tracker's share (rank correlation 0.67,
   0.33 to 0.90, calculated from the old results before any new tracker was seen). So the question is what
-  the second tracker adds: the rank correlation over people between the difference and the error, with that
-  number held constant. Yes if the interval lies above zero, otherwise "not shown". Both plain correlations
+  the second tracker adds: the rank correlation over people between the difference and the error, with two
+  numbers held constant that need one tracker only: how far a person's share lies below that of the others in
+  the same tasks, and how far it lies from it in either direction. Yes if the interval lies above zero,
+  otherwise "not shown". This is strict: a second tracker as good as ours with errors in other people would
+  get a yes in only about a third of the cases, so "not shown" is a likely result and does not mean that the
+  second tracker is useless. Both plain correlations
   are given as well. All shares used for the warning are taken over all time in which the webcam finds open
   eyes, because a webcam user does not know when an eye tracker would have seen the gaze on the screen.
 - Also reported, as a description: the average of the gaze points of all trackers that passed the entry
@@ -314,13 +334,19 @@ and the sideways direction decide, the top half and the other direction are seco
 
 **How the answers are read, for each new tracker that passes the entry check.**
 
-1. *8b yes, 8c yes:* the lasting shift is not a fault of one program, and it sits in part in the same people.
-   Then part of it has a source that both share: the person, the camera, the seat, the clicks or the
-   landmarks of MediaPipe.
-2. *8b yes, 8c no:* each program has a lasting shift of its own, and changing the program moves the shift to
-   other people.
-3. *8b no:* the lasting shift is small with this tracker, so it belongs to the method and not to webcams.
-4. Whatever is unclear is reported as unclear. 8c says who has the shift, not how large it is.
+1. *8b yes:* this program has a lasting shift too, so the lasting shift is not a fault of our program alone.
+   8c says where it sits. *8c yes:* in part in the same people, so part of it has a source that both share:
+   the person, the camera, the seat, the clicks or the landmarks of MediaPipe. *8c no:* mainly in other
+   people, so changing the program moves the shift. *8c unclear:* whether it sits in the same people stays
+   open.
+2. *8b no:* the lasting shift is small with this program, so a shift as large as ours can be avoided with these
+   videos. If 8c is yes, the small rest sits in part in the same people as ours.
+3. *8b unclear:* nothing is said about the size, and 8c is given as a description of who has the shift.
+4. If the two new trackers differ in 8b, both are reported, and the sentence is that the size of the lasting
+   shift depends on the program.
+5. 8d is read alone. A drift within a session can also give a yes there, so 8d yes together with 8b no is no
+   contradiction.
+6. 8c says who has the shift, not how large it is.
 
 A sentence about webcam trackers in general is written only if both new trackers pass the entry check and
 give the same answer, and it says that three programs were tested.
