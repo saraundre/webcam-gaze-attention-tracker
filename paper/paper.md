@@ -1,4 +1,4 @@
-# A lasting error: webcam dwell time tested against an infrared eye tracker
+# Systematic Error in Webcam-Based Dwell Time: Evaluation Against Infrared Eye Tracking
 
 **Sara Sajid Undre**
 
