@@ -16,12 +16,13 @@ pictures.
 Small dots are people. The large dot is their average and the line its 95% interval.
 
 **How far the times can be trusted.** On a second dataset, 33 people read and wrote while a webcam and an
-infrared eye tracker recorded them together. The webcam's share of time in the left half of the screen
-was off by 8 percentage points on average, and in the top half by 21. More than half of the left and right
-error is a shift that stays with the person for the session, so a longer recording removes only part of
-it. For 29 of the 33 people the left share was nearly always within 26 points. For the other four it was
-off by 25 to 39 on average. Compare areas side by side, and give one error for the whole session. The
-study is in [paper/paper.pdf](paper/paper.pdf).
+infrared eye tracker recorded them together. With this program, the share of time in the left half of the
+screen was off by 8 percentage points on average, and in the top half by 21. More than half of the left and
+right error is a shift that stays for the session, so a longer recording removes only part of it. On the
+same videos UniGaze, a public neural network, combined with the position of the head, was off by 3 and 14
+points. With this program, the left share was nearly always within 26 points for 29 of the 33 people. For
+the other four it was off by 25 to 39 on average. Compare areas side by side, and give one error for the
+whole session. The study is in [paper/paper.pdf](paper/paper.pdf).
 
 ## How it works
 
@@ -142,9 +143,13 @@ video_study/
   study.py          choices on the first group, one run on the others
   extra.py          analyses made after the results were known
   click_check.py    where people look just before a click
+  eye_pixels.py     a second tracker: small grey pictures of the eyes, after WebGazer
+  network.py        a third tracker: the neural network UniGaze (needs PyTorch and its weights)
+  trackers.py       the three trackers on the same videos
+  trackers_extra.py analyses made after that comparison
   figures.py        figures of the results
   method_figures.py drawings of the method, with simulated gaze
-tests/              50 tests on simulated faces and simulated gaze
+tests/              70 tests on simulated faces and simulated gaze
 results/            all numbers quoted here, as JSON
 docs/               report and evaluation plan
 paper/              the looking-time study: paper and plan
@@ -163,4 +168,5 @@ the time spent in each zone.
 
 The code is under the MIT licence. MPIIFaceGaze is not part of this repository; it is licensed for
 non-commercial use (CC BY-NC-SA 4.0), and only averages and error figures computed from it appear
-here. The face model is downloaded from Google and has its own terms.
+here. The face model is downloaded from Google and has its own terms. The weights of UniGaze are not part of
+this repository; their licence allows non-commercial use only.

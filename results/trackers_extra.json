@@ -1,4 +1,163 @@
 {
+ "position_of_the_head": {
+  "network, direction of the gaze only": {
+   "left_error": {
+    "mean": 0.057762332152304516,
+    "low": 0.04274780899055335,
+    "high": 0.07530035007392175,
+    "people": 33
+   },
+   "top_error": {
+    "mean": 0.14725748147058187,
+    "low": 0.09505320524544651,
+    "high": 0.21163531331875965,
+    "people": 33
+   },
+   "median_person": 0.04666464499911833,
+   "people_off_by_more_than_ten_points": 6,
+   "lasting_shift_cm": {
+    "value": 1.546555843895717,
+    "low": 0.9403306090847621,
+    "high": 2.053741861377621,
+    "people": 32
+   },
+   "left_error_minus_landmarks": {
+    "mean": -0.02618627191866383,
+    "low": -0.0567611017771528,
+    "high": 0.0014533137472341436,
+    "people": 33
+   },
+   "left_error_minus_network": {
+    "mean": 0.03036197607948118,
+    "low": 0.017298289271816106,
+    "high": 0.044735632772218176,
+    "people": 33
+   },
+   "top_error_minus_landmarks": {
+    "mean": -0.06674819707170447,
+    "low": -0.123527817362075,
+    "high": -0.004663970088402442,
+    "people": 33
+   },
+   "top_error_minus_network": {
+    "mean": 0.009918170651423636,
+    "low": -0.021954784353892646,
+    "high": 0.04271715797578222,
+    "people": 33
+   }
+  },
+  "network, head held at its place during the nine dots": {
+   "left_error": {
+    "mean": 0.054424052157668865,
+    "low": 0.039996454656877116,
+    "high": 0.0715048858122361,
+    "people": 33
+   },
+   "top_error": {
+    "mean": 0.14744300814324748,
+    "low": 0.09495152365756986,
+    "high": 0.21230997551818287,
+    "people": 33
+   },
+   "median_person": 0.041616586333698295,
+   "people_off_by_more_than_ten_points": 5,
+   "lasting_shift_cm": {
+    "value": 1.511039287048295,
+    "low": 0.9141192488795203,
+    "high": 2.011473356739737,
+    "people": 32
+   },
+   "left_error_minus_landmarks": {
+    "mean": -0.029524551913299484,
+    "low": -0.060273611106091286,
+    "high": -0.0013969700082496308,
+    "people": 33
+   },
+   "left_error_minus_network": {
+    "mean": 0.027023696084845537,
+    "low": 0.0145238494986512,
+    "high": 0.0409792538898726,
+    "people": 33
+   },
+   "top_error_minus_landmarks": {
+    "mean": -0.06656267039903885,
+    "low": -0.12405444529993939,
+    "high": -0.003933265919607285,
+    "people": 33
+   },
+   "top_error_minus_network": {
+    "mean": 0.010103697324089252,
+    "low": -0.020398896486809568,
+    "high": 0.04182895919179069,
+    "people": 33
+   }
+  },
+  "landmarks with the position of the head": {
+   "left_error": {
+    "mean": 0.08087377598169423,
+    "low": 0.052315399589493404,
+    "high": 0.11461168325437184,
+    "people": 33
+   },
+   "top_error": {
+    "mean": 0.21070823582196593,
+    "low": 0.16632742469958672,
+    "high": 0.25891435334053403,
+    "people": 33
+   },
+   "median_person": 0.0468633273725014,
+   "people_off_by_more_than_ten_points": 7,
+   "lasting_shift_cm": {
+    "value": 2.784265499857049,
+    "low": 1.6455832288250885,
+    "high": 3.693952298516105,
+    "people": 32
+   },
+   "left_error_minus_landmarks": {
+    "mean": -0.0030748280892740985,
+    "low": -0.008684739126453773,
+    "high": 0.0026362124276478136,
+    "people": 33
+   },
+   "left_error_minus_network": {
+    "mean": 0.053473419908870924,
+    "low": 0.026529463407804533,
+    "high": 0.08673500170867943,
+    "people": 33
+   },
+   "top_error_minus_landmarks": {
+    "mean": -0.0032974427203203644,
+    "low": -0.014276690571826685,
+    "high": 0.007034064465554857,
+    "people": 33
+   },
+   "top_error_minus_network": {
+    "mean": 0.07336892500280773,
+    "low": 0.01433006900447172,
+    "high": 0.12626265362010955,
+    "people": 33
+   }
+  }
+ },
+ "head_moved_cm_median_and_quartiles": [
+  2.5807397223146644,
+  1.2762173715427856,
+  4.820488871519002
+ ],
+ "people_with_a_shift_within_one_cm": {
+  "landmarks": [
+   12,
+   32
+  ],
+  "eye pixels": [
+   8,
+   32
+  ],
+  "network": [
+   25,
+   32
+  ]
+ },
  "distance_from_the_end_dots_cm": {
   "eye tracker": {
    "mean": 1.4787043219606042,

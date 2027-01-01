@@ -378,9 +378,9 @@ above, applied as they stand:
 | 8a: minus our tracker | | 1.2 (-2.3 to 4.4), no clear difference | -5.7 (-8.8 to -3.0), clearly better |
 | 8b: lasting shift, cm | 2.7 (1.8 to 3.5), yes | 2.7 (1.8 to 3.4), yes | 0.92 (0.65 to 1.14), unclear |
 | Average shift of the estimates over all people, cm | 1.2 (0.2 to 2.2) | 0.7 (-0.3 to 1.6) | 0.2 (-0.2 to 0.5) |
-| 8c: same people as our tracker | | 0.00 (-0.39 to 0.38), no | 0.41 (0.05 to 0.70), yes |
+| 8c: same people as our tracker | | 0.00 (-0.39 to 0.38), no | 0.41 (0.04 to 0.70), yes |
 | 8d: more error than independent misses leave, points | 4.9 (2.8 to 7.7), yes | 5.8 (3.0 to 9.0), yes | 1.5 (0.8 to 2.3), yes |
-| 8e: what the tracker adds to the warning | | 0.17 (-0.30 to 0.55), not shown | 0.43 (-0.005 to 0.77), not shown |
+| 8e: what the tracker adds to the warning | | 0.17 (-0.30 to 0.55), not shown | 0.43 (-0.005 to 0.76), not shown |
 
 - *Eye pixels:* rule 1. This program has a lasting shift too, so the lasting shift is not a fault of our
   program alone. It sits mainly in other people, so changing the program moves the shift.
@@ -391,3 +391,10 @@ above, applied as they stand:
 - The main-news rule needed a tracker that is clearly better in 8a and gets a no in 8b. The network is clearly
   better and its 8b is unclear, so the rule is not met. That its error is a third of ours stands by 8a and is
   reported in the abstract and the conclusion.
+
+**Added after these answers, 1 January 2027** (`video_study/trackers_extra.py`, `results/trackers_extra.json`;
+marked † in the paper, no rules). The network's gain comes from two things. With the direction of the gaze
+alone (ridge 1, chosen in the same way on the first group) its left error is 5.8 points (4.3 to 7.5). With the
+position of the head it is 2.7. Our own program with the position of the head has 8.1 in place of 8.4. Also
+calculated: smaller areas, the eye tracker's own miss at the dots at the end, and the network's error with the
+eye tracker corrected by its offset at the first dots.
