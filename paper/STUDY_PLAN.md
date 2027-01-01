@@ -393,8 +393,10 @@ above, applied as they stand:
   reported in the abstract and the conclusion.
 
 **Added after these answers, 1 January 2027** (`video_study/trackers_extra.py`, `results/trackers_extra.json`;
-marked † in the paper, no rules). The network's gain comes from two things. With the direction of the gaze
-alone (ridge 1, chosen in the same way on the first group) its left error is 5.8 points (4.3 to 7.5). With the
-position of the head it is 2.7. Our own program with the position of the head has 8.1 in place of 8.4. Also
-calculated: smaller areas, the eye tracker's own miss at the dots at the end, and the network's error with the
-eye tracker corrected by its offset at the first dots.
+marked † in the paper, no rules). The network's gain does not rest on the position of the head. With its own
+two angles alone, measured from the line between the face and the webcam (ridge 1, chosen in the same way on
+the first group), its left error is 3.0 points (2.2 to 3.8), against 2.7 with the chosen form. With the
+direction in the space of the webcam, the other planned form, it is 5.8 (4.3 to 7.5). Our own program with the
+position of the head has 8.1 in place of 8.4. Also calculated: smaller areas, the people with a shift within
+1 cm, the eye tracker's own miss at the dots at the end, and the error with the eye tracker corrected by its
+offset at the first dots.

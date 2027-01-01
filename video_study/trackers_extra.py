@@ -1,6 +1,6 @@
 """Looks at the three trackers after the answers to question 8 were known. Nothing here was planned as a test.
 
-    python -m video_study.trackers_extra NPZ_FOLDER EYES_FOLDER NETWORK_FOLDER
+    python -m video_study.trackers_extra NPZ_FOLDER EYES_FOLDER NETWORK_FOLDER NPZ_FOLDER_OF_THE_FIRST_GROUP
 
 Reads the rows written by `video_study.trackers test`.
 """
@@ -20,8 +20,8 @@ from . import study as S
 from . import trackers as T
 
 KINDS = (T.LANDMARKS, T.PIXELS, T.NETWORK)
-DIRECTION = "network, direction of the gaze only"
-HEAD_HELD = "network, head held at its place during the nine dots"
+OWN_ANGLES = "network, its own two angles, measured from the line between face and webcam"
+DIRECTION = "network, direction in the space of the webcam"
 WITH_HEAD = "landmarks with the position of the head"
 HEAD_SPREAD = 5.0  # cm, the same as for the network
 TEN_POINTS = 0.10
@@ -36,30 +36,22 @@ def sessions_of(p: A.Person, folder: Path, eyes: Path, network: Path, choices: d
     }
 
 
-def head_position(p: A.Person, folder: Path, network: Path, choices: dict) -> tuple[dict[str, T.Session], float]:
-    """How much of the network's gain comes from knowing where the head is?
-
-    The network without it, the network with the head held still, and our program
-    with it. Also how far in cm the head's usual place in the tasks lies from its
-    place during the nine dots.
-    """
-    alone = min((c for c in choices[T.NETWORK]["tried"] if c["features"] == "direction"), key=lambda c: c["end_cm"])
+def own_angles(p: A.Person, network: Path) -> np.ndarray:
+    """What the network itself says, in degrees: sideways and up or down, seen from the line between the face and the webcam."""
     d = np.load(network / f"{p.name}.npz")
-    order = np.argsort(d["times"], kind="stable")
-    place, g = d["place_cm"][order].astype(float), d["direction"][order].astype(float)
-    dots = np.zeros(len(p.times), bool)
-    for t in p.clicks[:, 0]:
-        dots |= (p.times >= t + A.CLICK_WINDOW[0]) & (p.times <= t + A.CLICK_WINDOW[1])
-    still = np.median(place[dots & (p.task == "dot_test") & np.isfinite(p.features[:, 0])], axis=0)
-    with np.errstate(invalid="ignore", divide="ignore"):
-        held = still[:2] + g[:, :2] * (still[2] / -g[:, 2])[:, None]
-    n, tasks = choices[T.NETWORK], ~np.isin(p.task, ("dot_test", "dot_test_final")) & np.isfinite(p.features[:, 0])
-    moved = float(np.linalg.norm(np.median(place[tasks], axis=0) - still))
+    return np.degrees(d["pitch_yaw"][np.argsort(d["times"], kind="stable")][:, ::-1].astype(float))
+
+
+def other_forms(p: A.Person, folder: Path, network: Path, choices: dict, own: T.Setting) -> dict[str, T.Session]:
+    """Does the network's gain rest on the position of the head? The network without it, and our program with it."""
+    turned = min((c for c in choices[T.NETWORK]["tried"] if c["features"] == "direction"), key=lambda c: c["end_cm"])
+    d = np.load(network / f"{p.name}.npz")
+    place = d["place_cm"][np.argsort(d["times"], kind="stable")].astype(float)
     return {
-        HEAD_HELD: T.run(p, held, T.Setting(n["spread"], n["ridge"])),
-        DIRECTION: T.run(p, T.load_network(network, folder, p)["direction"], T.Setting(alone["spread"], alone["ridge"])),
+        OWN_ANGLES: T.run(p, own_angles(p, network), own),
+        DIRECTION: T.run(p, T.load_network(network, folder, p)["direction"], T.Setting(turned["spread"], turned["ridge"])),
         WITH_HEAD: T.run(p, np.c_[p.features, place], T.Setting((*T.LAND.spread, *[HEAD_SPREAD] * 3), T.LAND.ridge)),
-    }, moved
+    }
 
 
 def differences(one: list[dict], two: list[dict], half: str) -> dict:
@@ -90,22 +82,22 @@ def at_the_end_dots(p: A.Person, points: np.ndarray) -> dict[tuple, float]:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    for name in ("folder", "eyes", "network"):
+    for name in ("folder", "eyes", "network", "first_group"):
         parser.add_argument(name, type=Path)
     o = parser.parse_args()
     choices = json.loads(T.CHOICES.read_text(encoding="utf-8"))
     rows = json.loads((o.eyes / "rows_trackers_test.json").read_text(encoding="utf-8"))
     ends = {k: {} for k in ("eye tracker", *KINDS)}
     most, wrong = ({k: {a: {} for a in X.AREAS} for k in KINDS} for _ in range(2))
-    moved, head = [], {DIRECTION: [], HEAD_HELD: [], WITH_HEAD: []}
+    first = T.people_of(o.first_group, "tune")
+    chosen = T.choose(first, [{"own angles": own_angles(p, o.network)} for p in first], {"own angles": 5.0})
+    forms = {OWN_ANGLES: [], DIRECTION: [], WITH_HEAD: []}
     corrected, pieces = {k: {} for k in KINDS}, {k: [] for k in KINDS}
     for p in T.people_of(o.folder, "test"):
         sessions, offset = sessions_of(p, o.folder, o.eyes, o.network, choices), T.eye_tracker_offset(p) / p.screen_cm[0]
         seen = np.isfinite(p.features[:, 0])
-        versions, far = head_position(p, o.folder, o.network, choices)
-        moved.append(far)
-        for k, s in versions.items():
-            head[k].append(T.score(p, s))
+        for k, s in other_forms(p, o.folder, o.network, choices, T.Setting(chosen["spread"], chosen["ridge"])).items():
+            forms[k].append(T.score(p, s))
         far = {"eye tracker": at_the_end_dots(p, np.where(seen[:, None], p.tobii, np.nan)), **{k: at_the_end_dots(p, s.points) for k, s in sessions.items()}}
         both = set.intersection(*(set(v) for v in far.values()))
         if len(both) >= 7:
@@ -123,8 +115,8 @@ def main() -> None:
     worst = sorted(error[T.LANDMARKS], key=lambda n: -error[T.LANDMARKS][n])[: T.LARGEST]
     shifts = {k: [np.mean(list(v.values())) / np.mean([np.mean(s) for s in T.slopes(rows[k], 0).values()]) for v in T.middles(rows[k], 0).values()] for k in KINDS}
     out = dict(
-        position_of_the_head={k: described(v, rows) for k, v in head.items()},
-        head_moved_cm_median_and_quartiles=[float(np.quantile(moved, q)) for q in (0.5, 0.25, 0.75)],
+        ridge_chosen_for_the_networks_own_angles=dict(ridge=chosen["ridge"], end_cm=chosen["end_cm"]),
+        other_forms={k: described(v, rows) for k, v in forms.items()},
         people_with_a_shift_within_one_cm={k: [int(sum(abs(x) < T.ONE_CM for x in v)), len(v)] for k, v in shifts.items()},
         distance_from_the_end_dots_cm={k: S.over_people(v) for k, v in ends.items()},
         median_person_at_the_end_dots_cm={k: float(np.median([np.mean(d) for d in v.values()])) for k, v in ends.items()},

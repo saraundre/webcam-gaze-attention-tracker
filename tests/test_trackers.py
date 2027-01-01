@@ -264,5 +264,19 @@ class WholeComparisonTests(unittest.TestCase):
         self.assertEqual(found[T.AVERAGE]["across"]["lasting"], T.NONE)
 
 
+class OwnAngles(unittest.TestCase):
+    def test_sideways_comes_first_and_frames_are_in_order_of_time(self):
+        import tempfile
+        from pathlib import Path
+        from types import SimpleNamespace
+
+        from video_study.trackers_extra import own_angles
+
+        with tempfile.TemporaryDirectory() as folder:
+            np.savez(Path(folder) / "P_00.npz", times=np.array([2.0, 1.0]), pitch_yaw=np.radians([[3.0, 4.0], [1.0, 2.0]]))
+            found = own_angles(SimpleNamespace(name="P_00"), Path(folder))
+        np.testing.assert_allclose(found, [[2.0, 1.0], [4.0, 3.0]])
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -19,10 +19,10 @@ Small dots are people. The large dot is their average and the line its 95% inter
 infrared eye tracker recorded them together. With this program, the share of time in the left half of the
 screen was off by 8 percentage points on average, and in the top half by 21. More than half of the left and
 right error is a shift that stays for the session, so a longer recording removes only part of it. On the
-same videos UniGaze, a public neural network, combined with the position of the head, was off by 3 and 14
-points. With this program, the left share was nearly always within 26 points for 29 of the 33 people. For
-the other four it was off by 25 to 39 on average. Compare areas side by side, and give one error for the
-whole session. The study is in [paper/paper.pdf](paper/paper.pdf).
+same videos UniGaze, a public neural network, was off by 3 and 14 points. With this program, the left share
+was nearly always within 26 points for 29 of the 33 people. For the other four it was off by 25 to 39 on
+average. Compare areas side by side, and give one error for the whole session. The study is in
+[paper/paper.pdf](paper/paper.pdf).
 
 ## How it works
 
@@ -149,7 +149,7 @@ video_study/
   trackers_extra.py analyses made after that comparison
   figures.py        figures of the results
   method_figures.py drawings of the method, with simulated gaze
-tests/              70 tests on simulated faces and simulated gaze
+tests/              71 tests on simulated faces and simulated gaze
 results/            all numbers quoted here, as JSON
 docs/               report and evaluation plan
 paper/              the looking-time study: paper and plan
