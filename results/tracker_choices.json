@@ -1,0 +1,372 @@
+{
+ "landmarks": {
+  "features": "five numbers",
+  "spread": [
+   0.05,
+   0.03,
+   0.05,
+   5.0,
+   5.0
+  ],
+  "ridge": 1.0,
+  "end_cm": 5.126143585696003,
+  "people": 12,
+  "tried": [
+   {
+    "features": "five numbers",
+    "spread": [
+     0.05,
+     0.03,
+     0.05,
+     5.0,
+     5.0
+    ],
+    "ridge": 0.01,
+    "end_cm": 13.72960562215757,
+    "people": 12
+   },
+   {
+    "features": "five numbers",
+    "spread": [
+     0.05,
+     0.03,
+     0.05,
+     5.0,
+     5.0
+    ],
+    "ridge": 0.03,
+    "end_cm": 10.72809625652907,
+    "people": 12
+   },
+   {
+    "features": "five numbers",
+    "spread": [
+     0.05,
+     0.03,
+     0.05,
+     5.0,
+     5.0
+    ],
+    "ridge": 0.1,
+    "end_cm": 7.991547376252444,
+    "people": 12
+   },
+   {
+    "features": "five numbers",
+    "spread": [
+     0.05,
+     0.03,
+     0.05,
+     5.0,
+     5.0
+    ],
+    "ridge": 0.3,
+    "end_cm": 6.176449791672628,
+    "people": 12
+   },
+   {
+    "features": "five numbers",
+    "spread": [
+     0.05,
+     0.03,
+     0.05,
+     5.0,
+     5.0
+    ],
+    "ridge": 1.0,
+    "end_cm": 5.126143585696003,
+    "people": 12
+   },
+   {
+    "features": "five numbers",
+    "spread": [
+     0.05,
+     0.03,
+     0.05,
+     5.0,
+     5.0
+    ],
+    "ridge": 3.0,
+    "end_cm": 5.809320123746372,
+    "people": 12
+   },
+   {
+    "features": "five numbers",
+    "spread": [
+     0.05,
+     0.03,
+     0.05,
+     5.0,
+     5.0
+    ],
+    "ridge": 10.0,
+    "end_cm": 8.449194128644258,
+    "people": 12
+   },
+   {
+    "features": "five numbers",
+    "spread": [
+     0.05,
+     0.03,
+     0.05,
+     5.0,
+     5.0
+    ],
+    "ridge": 30.0,
+    "end_cm": 11.707044522370758,
+    "people": 12
+   },
+   {
+    "features": "five numbers",
+    "spread": [
+     0.05,
+     0.03,
+     0.05,
+     5.0,
+     5.0
+    ],
+    "ridge": 100.0,
+    "end_cm": 14.60579708201753,
+    "people": 12
+   }
+  ],
+  "gate": {
+   "left_out_cm": 4.909662035862296,
+   "constant_guess_cm": 18.308307749950384,
+   "follow_across": 0.9227657046907306,
+   "slope_across": 0.8277587282444004,
+   "passed": true
+  },
+  "used": "ridge 1, as before; what this rule would have chosen is only shown"
+ },
+ "eye pixels": {
+  "features": "grey values",
+  "spread": 255.0,
+  "ridge": 0.1,
+  "end_cm": 5.2825847196891775,
+  "people": 12,
+  "tried": [
+   {
+    "features": "grey values",
+    "spread": 255.0,
+    "ridge": 0.01,
+    "end_cm": 5.2848523026539285,
+    "people": 12
+   },
+   {
+    "features": "grey values",
+    "spread": 255.0,
+    "ridge": 0.03,
+    "end_cm": 5.28328037177211,
+    "people": 12
+   },
+   {
+    "features": "grey values",
+    "spread": 255.0,
+    "ridge": 0.1,
+    "end_cm": 5.2825847196891775,
+    "people": 12
+   },
+   {
+    "features": "grey values",
+    "spread": 255.0,
+    "ridge": 0.3,
+    "end_cm": 5.301165697848192,
+    "people": 12
+   },
+   {
+    "features": "grey values",
+    "spread": 255.0,
+    "ridge": 1.0,
+    "end_cm": 5.473637029093985,
+    "people": 12
+   },
+   {
+    "features": "grey values",
+    "spread": 255.0,
+    "ridge": 3.0,
+    "end_cm": 6.144047470063081,
+    "people": 12
+   },
+   {
+    "features": "grey values",
+    "spread": 255.0,
+    "ridge": 10.0,
+    "end_cm": 8.051342415131874,
+    "people": 12
+   },
+   {
+    "features": "grey values",
+    "spread": 255.0,
+    "ridge": 30.0,
+    "end_cm": 11.027376746751214,
+    "people": 12
+   },
+   {
+    "features": "grey values",
+    "spread": 255.0,
+    "ridge": 100.0,
+    "end_cm": 14.138400150238054,
+    "people": 12
+   }
+  ],
+  "gate": {
+   "left_out_cm": 5.623244105673378,
+   "constant_guess_cm": 18.308307749950384,
+   "follow_across": 0.9002949470770145,
+   "slope_across": 1.0037111583132348,
+   "passed": true
+  }
+ },
+ "network": {
+  "features": "point",
+  "spread": 5.0,
+  "ridge": 0.3,
+  "end_cm": 2.054173311519754,
+  "people": 12,
+  "tried": [
+   {
+    "features": "direction",
+    "spread": 5.0,
+    "ridge": 0.01,
+    "end_cm": 3.371871029287855,
+    "people": 12
+   },
+   {
+    "features": "direction",
+    "spread": 5.0,
+    "ridge": 0.03,
+    "end_cm": 3.369104041218213,
+    "people": 12
+   },
+   {
+    "features": "direction",
+    "spread": 5.0,
+    "ridge": 0.1,
+    "end_cm": 3.360013083772845,
+    "people": 12
+   },
+   {
+    "features": "direction",
+    "spread": 5.0,
+    "ridge": 0.3,
+    "end_cm": 3.3382340902848298,
+    "people": 12
+   },
+   {
+    "features": "direction",
+    "spread": 5.0,
+    "ridge": 1.0,
+    "end_cm": 3.2943977585437874,
+    "people": 12
+   },
+   {
+    "features": "direction",
+    "spread": 5.0,
+    "ridge": 3.0,
+    "end_cm": 3.3938839994529615,
+    "people": 12
+   },
+   {
+    "features": "direction",
+    "spread": 5.0,
+    "ridge": 10.0,
+    "end_cm": 4.508569593780497,
+    "people": 12
+   },
+   {
+    "features": "direction",
+    "spread": 5.0,
+    "ridge": 30.0,
+    "end_cm": 7.150603808474854,
+    "people": 12
+   },
+   {
+    "features": "direction",
+    "spread": 5.0,
+    "ridge": 100.0,
+    "end_cm": 11.22840192002762,
+    "people": 12
+   },
+   {
+    "features": "point",
+    "spread": 5.0,
+    "ridge": 0.01,
+    "end_cm": 2.0676278551017915,
+    "people": 12
+   },
+   {
+    "features": "point",
+    "spread": 5.0,
+    "ridge": 0.03,
+    "end_cm": 2.066181586352255,
+    "people": 12
+   },
+   {
+    "features": "point",
+    "spread": 5.0,
+    "ridge": 0.1,
+    "end_cm": 2.0617500580817674,
+    "people": 12
+   },
+   {
+    "features": "point",
+    "spread": 5.0,
+    "ridge": 0.3,
+    "end_cm": 2.054173311519754,
+    "people": 12
+   },
+   {
+    "features": "point",
+    "spread": 5.0,
+    "ridge": 1.0,
+    "end_cm": 2.0745593285407615,
+    "people": 12
+   },
+   {
+    "features": "point",
+    "spread": 5.0,
+    "ridge": 3.0,
+    "end_cm": 2.395108614553562,
+    "people": 12
+   },
+   {
+    "features": "point",
+    "spread": 5.0,
+    "ridge": 10.0,
+    "end_cm": 3.7139565403576182,
+    "people": 12
+   },
+   {
+    "features": "point",
+    "spread": 5.0,
+    "ridge": 30.0,
+    "end_cm": 6.393747301965291,
+    "people": 12
+   },
+   {
+    "features": "point",
+    "spread": 5.0,
+    "ridge": 100.0,
+    "end_cm": 10.324928466735512,
+    "people": 12
+   }
+  ],
+  "gate": {
+   "left_out_cm": 1.4013429767926293,
+   "constant_guess_cm": 18.308307749950384,
+   "follow_across": 0.9693774946298722,
+   "slope_across": 0.9896424747685479,
+   "passed": true
+  }
+ },
+ "eye pixels, WebGazer's own setting": {
+  "gate": {
+   "left_out_cm": 5.538915789491891,
+   "constant_guess_cm": 18.308307749950384,
+   "follow_across": 0.8976420263275892,
+   "slope_across": 1.0086562547265279,
+   "passed": true
+  }
+ }
+}

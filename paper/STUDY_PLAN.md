@@ -355,3 +355,16 @@ get the same yes or the same no in 8b, and it says that three programs were test
 
 **What would change the message of the paper.** A tracker that is clearly better in 8a and gets a no in 8b.
 That would become the main news.
+
+**Result of the choices and the entry check, 1 January 2027, 05:30** (`results/tracker_choices.json`; first
+group, before any result of the new trackers on the 33 people). Chosen: eye pixels with ridge 0.1, network with
+the point where the line of sight meets the plane of the webcam and ridge 0.3. Distance from the dots at the
+end: our tracker 5.1 cm, eye pixels 5.3 cm, network 2.1 cm (12 people). The same rule would have chosen
+ridge 1 for our tracker, the setting it has. All trackers passed the entry check:
+
+| | Distance from left-out dots | Guess at the centre | Follows the gaze sideways (correlation) | Slope |
+|---|---|---|---|---|
+| Our tracker | 4.9 cm | 18.3 cm | 0.92 | 0.83 |
+| Eye pixels | 5.6 cm | 18.3 cm | 0.90 | 1.00 |
+| Eye pixels, WebGazer's setting | 5.5 cm | 18.3 cm | 0.90 | 1.01 |
+| Network | 1.4 cm | 18.3 cm | 0.97 | 0.99 |
