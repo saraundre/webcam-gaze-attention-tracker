@@ -1,0 +1,1318 @@
+{
+ "entry_check_passed": {
+  "landmarks": true,
+  "eye pixels": true,
+  "eye pixels, WebGazer's own setting": true,
+  "network": true
+ },
+ "landmarks": {
+  "people": 33,
+  "pieces": 214,
+  "left": {
+   "error": {
+    "mean": 0.08394860407096834,
+    "low": 0.055414265329919415,
+    "high": 0.1167983387044323,
+    "people": 33
+   },
+   "median_person": 0.04853711670528408,
+   "signed": {
+    "mean": -0.05259353502900053,
+    "low": -0.09305786215832787,
+    "high": -0.017437833361342168,
+    "people": 33
+   },
+   "error_minus_other_people": {
+    "mean": -0.01792288666521789,
+    "low": -0.05551256886863995,
+    "high": 0.019948545856248508,
+    "people": 33
+   },
+   "without_shift": {
+    "mean": 0.036975526639261354,
+    "low": 0.03003832816816541,
+    "high": 0.04452218499673471,
+    "people": 33
+   }
+  },
+  "across": {
+   "follow": {
+    "mean": 0.9002398476765829,
+    "low": 0.8739422989921458,
+    "high": 0.9222525467080079,
+    "people": 33
+   },
+   "slope": {
+    "mean": 0.8164496335800682,
+    "low": 0.7667038926326253,
+    "high": 0.8632304056730636,
+    "people": 32
+   },
+   "lasting_shift_cm": {
+    "value": 2.724230878150049,
+    "low": 1.7564387724076025,
+    "high": 3.4877523617520083,
+    "people": 32
+   },
+   "shift_common_to_all_cm": {
+    "value": 1.2009160098387668,
+    "low": 0.242587651061596,
+    "high": 2.2072921653845996,
+    "people": 32
+   },
+   "lasting": "yes",
+   "lasting_shift_on_the_trackers_own_scale_cm": 2.2241973022531147,
+   "repeatability_at_the_middle": {
+    "value": 0.7928156907117759,
+    "low": 0.6059271433444169,
+    "high": 0.8736720428604864,
+    "people": 32
+   },
+   "repeatability_of_the_average": 0.9470319059981743,
+   "repeatability_of_the_average_shift": {
+    "value": 0.7529256887768186,
+    "low": 0.5678698160514094,
+    "high": 0.8212236191829162,
+    "people": 33
+   }
+  },
+  "top": {
+   "error": {
+    "mean": 0.21400567854228633,
+    "low": 0.17043576811543965,
+    "high": 0.2601507158461793,
+    "people": 33
+   },
+   "median_person": 0.20449933997357808,
+   "signed": {
+    "mean": -0.0343888853989617,
+    "low": -0.11085144928636298,
+    "high": 0.048400763736510366,
+    "people": 33
+   },
+   "error_minus_other_people": {
+    "mean": -0.05424876979737294,
+    "low": -0.10748804282797948,
+    "high": -0.0009365844101733634,
+    "people": 33
+   },
+   "without_shift": {
+    "mean": 0.15951559016403988,
+    "low": 0.1316930949577026,
+    "high": 0.1895961197974661,
+    "people": 33
+   }
+  },
+  "down": {
+   "follow": {
+    "mean": 0.5192549194224907,
+    "low": 0.4718371955178268,
+    "high": 0.5657518125406277,
+    "people": 33
+   },
+   "slope": {
+    "mean": 0.7567092357228885,
+    "low": 0.6842152004551552,
+    "high": 0.8287506428277451,
+    "people": 32
+   },
+   "lasting_shift_cm": {
+    "value": 3.796227464958683,
+    "low": 2.1942733810069273,
+    "high": 5.040265604967862,
+    "people": 31
+   },
+   "shift_common_to_all_cm": {
+    "value": 0.46337634602066713,
+    "low": -1.0319009376104855,
+    "high": 1.9368842865639175,
+    "people": 31
+   },
+   "lasting": "yes",
+   "lasting_shift_on_the_trackers_own_scale_cm": 2.8352456689963805,
+   "repeatability_at_the_middle": {
+    "value": 0.776922674186106,
+    "low": 0.5571446498324449,
+    "high": 0.8646997663273815,
+    "people": 31
+   },
+   "repeatability_of_the_average": 0.9302808579674134,
+   "repeatability_of_the_average_shift": {
+    "value": 0.7008105157596223,
+    "low": 0.3276049548951991,
+    "high": 0.8432566886387938,
+    "people": 33
+   }
+  },
+  "left_out_cm": {
+   "mean": 4.385487486381109,
+   "low": 3.8634693693170603,
+   "high": 4.957585331542057,
+   "people": 33
+  },
+  "constant_guess_cm": {
+   "mean": 18.555161430963306,
+   "low": 16.95077023984508,
+   "high": 20.14482475415573,
+   "people": 33
+  },
+  "end_cm": {
+   "mean": 5.934829353666763,
+   "low": 5.049516935790559,
+   "high": 6.936452026292946,
+   "people": 29
+  },
+  "error_cm": {
+   "mean": 5.480382107949118,
+   "low": 4.670208006229144,
+   "high": 6.528556333417924,
+   "people": 33
+  },
+  "length": {
+   "error_at_10_seconds": {
+    "mean": 0.08364575074432908,
+    "low": 0.06151182510855467,
+    "high": 0.112417383574505,
+    "people": 23
+   },
+   "error_at_320_seconds": {
+    "mean": 0.06462564378329264,
+    "low": 0.04196335634237099,
+    "high": 0.09286657217361056,
+    "people": 23
+   },
+   "more_than_independent_misses_would_leave": {
+    "mean": 0.049050383377493796,
+    "low": 0.028017525546121066,
+    "high": 0.07664490963723873,
+    "people": 23
+   },
+   "more": "yes"
+  },
+  "the_four_of_the_first_tracker": {
+   "left_error": [
+    0.25489934138814047,
+    0.2738619190234658,
+    0.31143828452563166,
+    0.3913174210606211
+   ],
+   "offset_at_the_middle_cm": [
+    2.497624879401234,
+    5.95595030830361,
+    6.013074442679988,
+    7.092144418880665
+   ]
+  }
+ },
+ "eye pixels": {
+  "people": 33,
+  "pieces": 214,
+  "left": {
+   "error": {
+    "mean": 0.09561265374215913,
+    "low": 0.07059298359044162,
+    "high": 0.1256267815502516,
+    "people": 33
+   },
+   "median_person": 0.0627447924142531,
+   "signed": {
+    "mean": -0.040133280986843566,
+    "low": -0.07997351111756797,
+    "high": -0.003925355490458303,
+    "people": 33
+   },
+   "error_minus_other_people": {
+    "mean": -0.006258836994027103,
+    "low": -0.03754645387133744,
+    "high": 0.023777086635610734,
+    "people": 33
+   },
+   "without_shift": {
+    "mean": 0.05815647475978554,
+    "low": 0.04674905021477758,
+    "high": 0.07063968169196579,
+    "people": 33
+   },
+   "error_minus_landmarks": {
+    "mean": 0.011664049671190784,
+    "low": -0.02274898252751419,
+    "high": 0.04396480643749025,
+    "people": 33
+   },
+   "against_landmarks": "no clear difference"
+  },
+  "across": {
+   "follow": {
+    "mean": 0.8701599588817566,
+    "low": 0.8430751185458578,
+    "high": 0.8948769816735159,
+    "people": 33
+   },
+   "slope": {
+    "mean": 0.9839291071367815,
+    "low": 0.9191519609182635,
+    "high": 1.043172196413446,
+    "people": 32
+   },
+   "lasting_shift_cm": {
+    "value": 2.672003033843133,
+    "low": 1.7682978871882846,
+    "high": 3.423686433630485,
+    "people": 32
+   },
+   "shift_common_to_all_cm": {
+    "value": 0.6621274004390968,
+    "low": -0.32153237181614236,
+    "high": 1.640534461098803,
+    "people": 32
+   },
+   "lasting": "yes",
+   "lasting_shift_on_the_trackers_own_scale_cm": 2.629061559356045,
+   "repeatability_at_the_middle": {
+    "value": 0.6867804628569687,
+    "low": 0.4472398659239036,
+    "high": 0.8290022956615676,
+    "people": 32
+   },
+   "repeatability_of_the_average": 0.9110700979493112,
+   "repeatability_of_the_average_shift": {
+    "value": 0.5886588790238978,
+    "low": 0.3853561511419311,
+    "high": 0.7263898759591313,
+    "people": 33
+   }
+  },
+  "top": {
+   "error": {
+    "mean": 0.2228875322551472,
+    "low": 0.1751224364349343,
+    "high": 0.2761039508763061,
+    "people": 33
+   },
+   "median_person": 0.1578096370139107,
+   "signed": {
+    "mean": -0.09498433651877503,
+    "low": -0.17341935024050822,
+    "high": -0.01402419189267664,
+    "people": 33
+   },
+   "error_minus_other_people": {
+    "mean": -0.04536691608451202,
+    "low": -0.10362537647455053,
+    "high": 0.017044096715609712,
+    "people": 33
+   },
+   "without_shift": {
+    "mean": 0.16424466956646436,
+    "low": 0.1353757910952519,
+    "high": 0.19514215882945826,
+    "people": 33
+   },
+   "error_minus_landmarks": {
+    "mean": 0.008881853712860908,
+    "low": -0.03716866029595964,
+    "high": 0.05732599731997901,
+    "people": 33
+   },
+   "against_landmarks": "no clear difference"
+  },
+  "down": {
+   "follow": {
+    "mean": 0.5214210829411919,
+    "low": 0.4709408902306555,
+    "high": 0.5730798585797818,
+    "people": 33
+   },
+   "slope": {
+    "mean": 0.6644196494961203,
+    "low": 0.6020413887928091,
+    "high": 0.7259699483555478,
+    "people": 32
+   },
+   "lasting_shift_cm": {
+    "value": 2.4771367259723833,
+    "low": 1.4882039713265895,
+    "high": 3.4833857999374103,
+    "people": 31
+   },
+   "shift_common_to_all_cm": {
+    "value": 1.1943914027996398,
+    "low": 0.21461902894484883,
+    "high": 2.3709615561612187,
+    "people": 31
+   },
+   "lasting": "yes",
+   "lasting_shift_on_the_trackers_own_scale_cm": 1.6390596610780694,
+   "repeatability_at_the_middle": {
+    "value": 0.5078369855684458,
+    "low": 0.2728966936004059,
+    "high": 0.665100989400698,
+    "people": 31
+   },
+   "repeatability_of_the_average": 0.7981126316363705,
+   "repeatability_of_the_average_shift": {
+    "value": 0.5715466179166837,
+    "low": 0.355518509394392,
+    "high": 0.7060574973679478,
+    "people": 33
+   }
+  },
+  "left_out_cm": {
+   "mean": 5.346049170060343,
+   "low": 4.5292961257423645,
+   "high": 6.220838740318298,
+   "people": 33
+  },
+  "constant_guess_cm": {
+   "mean": 18.555161430963306,
+   "low": 16.95077023984508,
+   "high": 20.14482475415573,
+   "people": 33
+  },
+  "end_cm": {
+   "mean": 5.435300801320695,
+   "low": 4.661845448065073,
+   "high": 6.272082169632475,
+   "people": 29
+  },
+  "error_cm": {
+   "mean": 5.8409946016782,
+   "low": 5.139715207646804,
+   "high": 6.583328258510944,
+   "people": 33
+  },
+  "length": {
+   "error_at_10_seconds": {
+    "mean": 0.11646743414548377,
+    "low": 0.09106657881297002,
+    "high": 0.14919779233097216,
+    "people": 23
+   },
+   "error_at_320_seconds": {
+    "mean": 0.08229208389349048,
+    "low": 0.05533497517151828,
+    "high": 0.11516464229231226,
+    "people": 23
+   },
+   "more_than_independent_misses_would_leave": {
+    "mean": 0.058014904356855114,
+    "low": 0.03008736276529646,
+    "high": 0.09022758773494254,
+    "people": 23
+   },
+   "more": "yes"
+  },
+  "the_four_of_the_first_tracker": {
+   "left_error": [
+    0.028895407598506395,
+    0.06071334181108715,
+    0.22033857247869784,
+    0.37508138474960406
+   ],
+   "offset_at_the_middle_cm": [
+    -1.1953311027496307,
+    -0.478400815052883,
+    4.0369426794616965,
+    8.47096196509308
+   ]
+  }
+ },
+ "eye pixels, WebGazer's own setting": {
+  "people": 33,
+  "pieces": 214,
+  "left": {
+   "error": {
+    "mean": 0.10007722121504041,
+    "low": 0.07193277039005674,
+    "high": 0.13503704782104167,
+    "people": 33
+   },
+   "median_person": 0.06946154352741583,
+   "signed": {
+    "mean": -0.03695624769310696,
+    "low": -0.08345356315158275,
+    "high": 0.004053276308136025,
+    "people": 33
+   },
+   "error_minus_other_people": {
+    "mean": -0.0017942695211458227,
+    "low": -0.03410022810327146,
+    "high": 0.029755968501453022,
+    "people": 33
+   },
+   "without_shift": {
+    "mean": 0.058718601810463504,
+    "low": 0.04729875895231921,
+    "high": 0.07134268719455375,
+    "people": 33
+   },
+   "error_minus_landmarks": {
+    "mean": 0.016128617144072065,
+    "low": -0.01942604048225984,
+    "high": 0.04944879928231662,
+    "people": 33
+   },
+   "against_landmarks": "no conclusion"
+  },
+  "across": {
+   "follow": {
+    "mean": 0.8623740735211491,
+    "low": 0.8350065298125064,
+    "high": 0.8872963219294727,
+    "people": 33
+   },
+   "slope": {
+    "mean": 0.9947042513090438,
+    "low": 0.928306277788701,
+    "high": 1.0538914420547236,
+    "people": 32
+   },
+   "lasting_shift_cm": {
+    "value": 2.9436476762547668,
+    "low": 2.0164194934125477,
+    "high": 3.741964405299352,
+    "people": 32
+   },
+   "shift_common_to_all_cm": {
+    "value": 0.507009099934134,
+    "low": -0.587861157638839,
+    "high": 1.5841064288574693,
+    "people": 32
+   },
+   "lasting": "no conclusion",
+   "lasting_shift_on_the_trackers_own_scale_cm": 2.9280588579266045,
+   "repeatability_at_the_middle": {
+    "value": 0.7404880907325424,
+    "low": 0.5450187870293686,
+    "high": 0.8545882602669742,
+    "people": 32
+   },
+   "repeatability_of_the_average": 0.9302261229370512,
+   "repeatability_of_the_average_shift": {
+    "value": 0.6364167082151292,
+    "low": 0.4665124438817873,
+    "high": 0.7530074984976292,
+    "people": 33
+   }
+  },
+  "top": {
+   "error": {
+    "mean": 0.21580594189298738,
+    "low": 0.16985183689474803,
+    "high": 0.2677920219934854,
+    "people": 33
+   },
+   "median_person": 0.16549136315266647,
+   "signed": {
+    "mean": -0.09693556985032895,
+    "low": -0.17270947684833582,
+    "high": -0.020897975605403157,
+    "people": 33
+   },
+   "error_minus_other_people": {
+    "mean": -0.05244850644667191,
+    "low": -0.11267915708372055,
+    "high": 0.012062508106790949,
+    "people": 33
+   },
+   "without_shift": {
+    "mean": 0.16541762854704475,
+    "low": 0.13481749136278154,
+    "high": 0.19800582223069993,
+    "people": 33
+   },
+   "error_minus_landmarks": {
+    "mean": 0.0018002633507010336,
+    "low": -0.04545095445892518,
+    "high": 0.051176535200889425,
+    "people": 33
+   },
+   "against_landmarks": "no conclusion"
+  },
+  "down": {
+   "follow": {
+    "mean": 0.5105600126241644,
+    "low": 0.45463744510157944,
+    "high": 0.5662895983771656,
+    "people": 33
+   },
+   "slope": {
+    "mean": 0.6562951087042616,
+    "low": 0.5890497628120549,
+    "high": 0.7236301783566654,
+    "people": 32
+   },
+   "lasting_shift_cm": {
+    "value": 2.3766815066443767,
+    "low": 1.65119609545272,
+    "high": 3.0002849123446547,
+    "people": 31
+   },
+   "shift_common_to_all_cm": {
+    "value": 1.0315703632366677,
+    "low": 0.07034267828789707,
+    "high": 2.1207712595042487,
+    "people": 31
+   },
+   "lasting": "no conclusion",
+   "lasting_shift_on_the_trackers_own_scale_cm": 1.5493504039848425,
+   "repeatability_at_the_middle": {
+    "value": 0.4862272095124853,
+    "low": 0.3042332233907502,
+    "high": 0.6322874132129975,
+    "people": 31
+   },
+   "repeatability_of_the_average": 0.7838227366257098,
+   "repeatability_of_the_average_shift": {
+    "value": 0.5336290839130127,
+    "low": 0.34700196600932054,
+    "high": 0.6715628487395398,
+    "people": 33
+   }
+  },
+  "left_out_cm": {
+   "mean": 5.39091088977907,
+   "low": 4.562776152747854,
+   "high": 6.266862380737322,
+   "people": 33
+  },
+  "constant_guess_cm": {
+   "mean": 18.555161430963306,
+   "low": 16.95077023984508,
+   "high": 20.14482475415573,
+   "people": 33
+  },
+  "end_cm": {
+   "mean": 5.755787806468771,
+   "low": 4.923821137517272,
+   "high": 6.646207358354605,
+   "people": 29
+  },
+  "error_cm": {
+   "mean": 6.055040551568284,
+   "low": 5.343711011843129,
+   "high": 6.807741861793514,
+   "people": 33
+  },
+  "length": {
+   "error_at_10_seconds": {
+    "mean": 0.11613238023329842,
+    "low": 0.09160727460055113,
+    "high": 0.1451723639236612,
+    "people": 23
+   },
+   "error_at_320_seconds": {
+    "mean": 0.0845417069540887,
+    "low": 0.05959983454148696,
+    "high": 0.11364048391850173,
+    "people": 23
+   },
+   "more_than_independent_misses_would_leave": {
+    "mean": 0.05861815783388911,
+    "low": 0.03330499239834987,
+    "high": 0.08720228951905179,
+    "people": 23
+   },
+   "more": "no conclusion"
+  },
+  "the_four_of_the_first_tracker": {
+   "left_error": [
+    0.026267561411273826,
+    0.0636963946132391,
+    0.22554740719737282,
+    0.4883683705217741
+   ],
+   "offset_at_the_middle_cm": [
+    -1.1109967442445305,
+    -0.9453525920802786,
+    6.418595982640896,
+    9.314584915900198
+   ]
+  }
+ },
+ "network": {
+  "people": 33,
+  "pieces": 214,
+  "left": {
+   "error": {
+    "mean": 0.02740035607282333,
+    "low": 0.020191513115302605,
+    "high": 0.03571505865091047,
+    "people": 33
+   },
+   "median_person": 0.02125633258445392,
+   "signed": {
+    "mean": -0.00872890363578254,
+    "low": -0.019865067126555013,
+    "high": 0.002816498448555747,
+    "people": 33
+   },
+   "error_minus_other_people": {
+    "mean": -0.0744711346633629,
+    "low": -0.09866455801575566,
+    "high": -0.05522903978875676,
+    "people": 33
+   },
+   "without_shift": {
+    "mean": 0.017012750602494357,
+    "low": 0.013320811428405513,
+    "high": 0.021110367471621604,
+    "people": 33
+   },
+   "error_minus_landmarks": {
+    "mean": -0.05654824799814502,
+    "low": -0.0882887213782191,
+    "high": -0.029623836709311468,
+    "people": 33
+   },
+   "against_landmarks": "clearly better"
+  },
+  "across": {
+   "follow": {
+    "mean": 0.9694473823083137,
+    "low": 0.9614856549268842,
+    "high": 0.9766154012058608,
+    "people": 33
+   },
+   "slope": {
+    "mean": 0.9879154030272674,
+    "low": 0.9624675885811504,
+    "high": 1.0146295744098806,
+    "people": 32
+   },
+   "lasting_shift_cm": {
+    "value": 0.9213652039855749,
+    "low": 0.6544364353585573,
+    "high": 1.138119868075959,
+    "people": 32
+   },
+   "shift_common_to_all_cm": {
+    "value": 0.1757881308240733,
+    "low": -0.15304083124376058,
+    "high": 0.5160677171431796,
+    "people": 32
+   },
+   "lasting": "unclear",
+   "lasting_shift_on_the_trackers_own_scale_cm": 0.9102308768307097,
+   "repeatability_at_the_middle": {
+    "value": 0.6192602529688109,
+    "low": 0.44422908073676803,
+    "high": 0.7765460165576712,
+    "people": 32
+   },
+   "repeatability_of_the_average": 0.8837129531522165,
+   "repeatability_of_the_average_shift": {
+    "value": 0.6273780646105659,
+    "low": 0.4465458329344275,
+    "high": 0.7348344869957536,
+    "people": 33
+   }
+  },
+  "top": {
+   "error": {
+    "mean": 0.13733931081915826,
+    "low": 0.08507292975980708,
+    "high": 0.2009863337731335,
+    "people": 33
+   },
+   "median_person": 0.07158801814616025,
+   "signed": {
+    "mean": 0.08154497421490922,
+    "low": 0.020802195426470008,
+    "high": 0.15698929187070873,
+    "people": 33
+   },
+   "error_minus_other_people": {
+    "mean": -0.13091513752050105,
+    "low": -0.17575014045215132,
+    "high": -0.08202516974923524,
+    "people": 33
+   },
+   "without_shift": {
+    "mean": 0.09992373354311906,
+    "low": 0.07453296184059308,
+    "high": 0.12861475442416614,
+    "people": 33
+   },
+   "error_minus_landmarks": {
+    "mean": -0.07666636772312808,
+    "low": -0.13000658840034,
+    "high": -0.017367401154817476,
+    "people": 33
+   },
+   "against_landmarks": "clearly better"
+  },
+  "down": {
+   "follow": {
+    "mean": 0.7716104372239618,
+    "low": 0.7249571666646264,
+    "high": 0.8161152207447667,
+    "people": 33
+   },
+   "slope": {
+    "mean": 0.9816141967386995,
+    "low": 0.9345468398651653,
+    "high": 1.027820393706861,
+    "people": 32
+   },
+   "lasting_shift_cm": {
+    "value": 1.4321483567017965,
+    "low": 0.8486041994843351,
+    "high": 1.9351193207001098,
+    "people": 31
+   },
+   "shift_common_to_all_cm": {
+    "value": -0.21874920844907222,
+    "low": -0.7845314889739775,
+    "high": 0.3620267069158356,
+    "people": 31
+   },
+   "lasting": "unclear",
+   "lasting_shift_on_the_trackers_own_scale_cm": 1.4041277318585792,
+   "repeatability_at_the_middle": {
+    "value": 0.4263930217806172,
+    "low": 0.30404281821060153,
+    "high": 0.7896637569374345,
+    "people": 31
+   },
+   "repeatability_of_the_average": 0.7401226858226921,
+   "repeatability_of_the_average_shift": {
+    "value": 0.5351961531668369,
+    "low": 0.32302923003991646,
+    "high": 0.7224822787794798,
+    "people": 33
+   }
+  },
+  "left_out_cm": {
+   "mean": 1.4684497393341314,
+   "low": 1.1683337281579653,
+   "high": 1.928019045505272,
+   "people": 33
+  },
+  "constant_guess_cm": {
+   "mean": 18.555161430963306,
+   "low": 16.95077023984508,
+   "high": 20.14482475415573,
+   "people": 33
+  },
+  "end_cm": {
+   "mean": 2.001850497661588,
+   "low": 1.6561980743214268,
+   "high": 2.392513810888969,
+   "people": 29
+  },
+  "error_cm": {
+   "mean": 2.7703856110575233,
+   "low": 2.450816813472114,
+   "high": 3.134372533924938,
+   "people": 33
+  },
+  "length": {
+   "error_at_10_seconds": {
+    "mean": 0.031583525153230256,
+    "low": 0.025781602560780416,
+    "high": 0.038995065120942654,
+    "people": 23
+   },
+   "error_at_320_seconds": {
+    "mean": 0.021843405310198037,
+    "low": 0.015796158920235934,
+    "high": 0.029255594122173254,
+    "people": 23
+   },
+   "more_than_independent_misses_would_leave": {
+    "mean": 0.015243149947751057,
+    "low": 0.008414627213409583,
+    "high": 0.02298079403262257,
+    "people": 23
+   },
+   "more": "yes"
+  },
+  "the_four_of_the_first_tracker": {
+   "left_error": [
+    0.013097790130066234,
+    0.02170342176063487,
+    0.0503848175205326,
+    0.07230335878500505
+   ],
+   "offset_at_the_middle_cm": [
+    -0.8069371067553215,
+    0.26863469792086436,
+    0.7707343769467969,
+    1.5788975344631262
+   ]
+  }
+ },
+ "average of the trackers": {
+  "people": 33,
+  "pieces": 214,
+  "left": {
+   "error": {
+    "mean": 0.041263475164638616,
+    "low": 0.02752244751374121,
+    "high": 0.05760805918727542,
+    "people": 33
+   },
+   "median_person": 0.026319950296006416,
+   "signed": {
+    "mean": -0.022384222075605708,
+    "low": -0.04188280367487464,
+    "high": -0.003906770999105066,
+    "people": 33
+   },
+   "error_minus_other_people": {
+    "mean": -0.06060801557154762,
+    "low": -0.08683167955274522,
+    "high": -0.03945071916846188,
+    "people": 33
+   },
+   "without_shift": {
+    "mean": 0.02407523344530809,
+    "low": 0.019399371565014378,
+    "high": 0.029004729159482174,
+    "people": 33
+   },
+   "error_minus_landmarks": {
+    "mean": -0.042685128906329736,
+    "low": -0.06748958383003505,
+    "high": -0.022697110309051697,
+    "people": 33
+   },
+   "against_landmarks": "no conclusion"
+  },
+  "across": {
+   "follow": {
+    "mean": 0.9542276574352911,
+    "low": 0.9442749430912339,
+    "high": 0.9632609237058491,
+    "people": 33
+   },
+   "slope": {
+    "mean": 0.929431381248039,
+    "low": 0.8911560379406757,
+    "high": 0.9653079059271117,
+    "people": 32
+   },
+   "lasting_shift_cm": {
+    "value": 1.3749528076865996,
+    "low": 0.8062261143197096,
+    "high": 1.8505315838882694,
+    "people": 32
+   },
+   "shift_common_to_all_cm": {
+    "value": 0.6475778978626703,
+    "low": 0.12590181487160015,
+    "high": 1.1800974323029856,
+    "people": 32
+   },
+   "lasting": "no conclusion",
+   "lasting_shift_on_the_trackers_own_scale_cm": 1.2779242871990255,
+   "repeatability_at_the_middle": {
+    "value": 0.7296670727965837,
+    "low": 0.4542590408193773,
+    "high": 0.8604311959470503,
+    "people": 32
+   },
+   "repeatability_of_the_average": 0.9265317626829117,
+   "repeatability_of_the_average_shift": {
+    "value": 0.6547305029722591,
+    "low": 0.482986380478583,
+    "high": 0.7572876734300481,
+    "people": 33
+   }
+  },
+  "top": {
+   "error": {
+    "mean": 0.16883605246905029,
+    "low": 0.12079272894226747,
+    "high": 0.2247235669485521,
+    "people": 33
+   },
+   "median_person": 0.10735074898943252,
+   "signed": {
+    "mean": -0.0034044229323191627,
+    "low": -0.07428525126313786,
+    "high": 0.07490499683868929,
+    "people": 33
+   },
+   "error_minus_other_people": {
+    "mean": -0.099418395870609,
+    "low": -0.14892398947868346,
+    "high": -0.04606619491747521,
+    "people": 33
+   },
+   "without_shift": {
+    "mean": 0.11299131512224042,
+    "low": 0.08668127662352183,
+    "high": 0.14263414519955608,
+    "people": 33
+   },
+   "error_minus_landmarks": {
+    "mean": -0.045169626073236074,
+    "low": -0.07272968605259969,
+    "high": -0.011537182625632462,
+    "people": 33
+   },
+   "against_landmarks": "no conclusion"
+  },
+  "down": {
+   "follow": {
+    "mean": 0.6921529007654323,
+    "low": 0.6476542508764783,
+    "high": 0.7363949817718245,
+    "people": 33
+   },
+   "slope": {
+    "mean": 0.8009143606525695,
+    "low": 0.7598705893950382,
+    "high": 0.8417600086589552,
+    "people": 32
+   },
+   "lasting_shift_cm": {
+    "value": 1.8799228109893622,
+    "low": 1.163538661852355,
+    "high": 2.417330775296258,
+    "people": 31
+   },
+   "shift_common_to_all_cm": {
+    "value": 0.3859014779885517,
+    "low": -0.3267894483843694,
+    "high": 1.1454546202376246,
+    "people": 31
+   },
+   "lasting": "no conclusion",
+   "lasting_shift_on_the_trackers_own_scale_cm": 1.497025385081697,
+   "repeatability_at_the_middle": {
+    "value": 0.6682375106047487,
+    "low": 0.4845591550006815,
+    "high": 0.8045611435410891,
+    "people": 31
+   },
+   "repeatability_of_the_average": 0.8852804066341003,
+   "repeatability_of_the_average_shift": {
+    "value": 0.6322447416219981,
+    "low": 0.4244360806280484,
+    "high": 0.760509776054783,
+    "people": 33
+   }
+  },
+  "left_out_cm": {
+   "mean": 3.048445314818013,
+   "low": 2.6330901143815852,
+   "high": 3.519684205560658,
+   "people": 33
+  },
+  "constant_guess_cm": {
+   "mean": 18.555161430963306,
+   "low": 16.95077023984508,
+   "high": 20.14482475415573,
+   "people": 33
+  },
+  "end_cm": {
+   "mean": 3.3257527102766984,
+   "low": 2.7702295662485135,
+   "high": 3.953802504058851,
+   "people": 29
+  },
+  "error_cm": {
+   "mean": 3.5057745546472234,
+   "low": 3.080125854916761,
+   "high": 3.9770536337228917,
+   "people": 33
+  },
+  "length": {
+   "error_at_10_seconds": {
+    "mean": 0.04721281358067116,
+    "low": 0.03623733139347867,
+    "high": 0.06086357262208962,
+    "people": 23
+   },
+   "error_at_320_seconds": {
+    "mean": 0.033057266641961715,
+    "low": 0.022386103938148737,
+    "high": 0.045368995698638455,
+    "people": 23
+   },
+   "more_than_independent_misses_would_leave": {
+    "mean": 0.023498523220873743,
+    "low": 0.01343025954143223,
+    "high": 0.03543477578572707,
+    "people": 23
+   },
+   "more": "no conclusion"
+  },
+  "the_four_of_the_first_tracker": {
+   "left_error": [
+    0.0608204672201213,
+    0.09693191558132097,
+    0.11923819660897607,
+    0.2070611765416122
+   ],
+   "offset_at_the_middle_cm": [
+    2.132213624797827,
+    2.2941261005828806,
+    2.4351006452699138,
+    4.539991722213788
+   ]
+  }
+ },
+ "same_people": {
+  "landmarks and eye pixels": {
+   "across": {
+    "everyone": {
+     "value": 0.0,
+     "low": -0.3920630692644174,
+     "high": 0.38141362314772465,
+     "people": 32
+    },
+    "shared": "no",
+    "if_the_shift_were_the_same": 0.9288769839752083,
+    "without_the_four": {
+     "value": -0.11658456486042693,
+     "low": -0.5102200473930996,
+     "high": 0.3028694814376318,
+     "people": 28
+    },
+    "at_the_dots_at_the_end": {
+     "value": 0.038423645320197035,
+     "low": -0.41788447111777943,
+     "high": 0.46219778617766805,
+     "people": 29
+    },
+    "from_piece_to_piece_within_a_person": {
+     "value": -0.025972662445909216,
+     "low": -0.23921574770421813,
+     "high": 0.1828542359619064,
+     "people": 32
+    },
+    "with_the_eye_tracker_corrected": {
+     "value": -0.033357771260997066,
+     "low": -0.42776625873110646,
+     "high": 0.3503984511478218,
+     "people": 32
+    }
+   },
+   "down": {
+    "everyone": {
+     "value": 0.30021994134897356,
+     "low": -0.13173978696919114,
+     "high": 0.6468978309626322,
+     "people": 32
+    },
+    "shared": "unclear",
+    "if_the_shift_were_the_same": 0.861666352896127,
+    "without_the_four": {
+     "value": 0.2260536398467433,
+     "low": -0.24023084519605348,
+     "high": 0.6218028714001778,
+     "people": 28
+    },
+    "at_the_dots_at_the_end": {
+     "value": 0.3073891625615763,
+     "low": -0.09910179371596804,
+     "high": 0.6292157118757937,
+     "people": 29
+    },
+    "from_piece_to_piece_within_a_person": {
+     "value": 0.4129371902764374,
+     "low": 0.13165216559128215,
+     "high": 0.6547274725741972,
+     "people": 31
+    }
+   }
+  },
+  "landmarks and network": {
+   "across": {
+    "everyone": {
+     "value": 0.4101906158357771,
+     "low": 0.044624169639781476,
+     "high": 0.7004522345421973,
+     "people": 32
+    },
+    "shared": "yes",
+    "if_the_shift_were_the_same": 0.914824771406535,
+    "without_the_four": {
+     "value": 0.47071702244116037,
+     "low": 0.11324903793293017,
+     "high": 0.741886210669207,
+     "people": 28
+    },
+    "at_the_dots_at_the_end": {
+     "value": 0.3354679802955664,
+     "low": -0.05600118554205515,
+     "high": 0.6661726888886917,
+     "people": 29
+    },
+    "from_piece_to_piece_within_a_person": {
+     "value": 0.4477332671418361,
+     "low": 0.2008176615291604,
+     "high": 0.677750037708016,
+     "people": 32
+    },
+    "with_the_eye_tracker_corrected": {
+     "value": 0.4754398826979472,
+     "low": 0.14511721559453808,
+     "high": 0.7331410505118409,
+     "people": 32
+    }
+   },
+   "down": {
+    "everyone": {
+     "value": 0.41458944281524923,
+     "low": 0.02554720718624132,
+     "high": 0.7343972836997517,
+     "people": 32
+    },
+    "shared": "yes",
+    "if_the_shift_were_the_same": 0.8297722381281989,
+    "without_the_four": {
+     "value": 0.5621237000547346,
+     "low": 0.18316386885602137,
+     "high": 0.8350301476474934,
+     "people": 28
+    },
+    "at_the_dots_at_the_end": {
+     "value": 0.2448275862068965,
+     "low": -0.13968357155692368,
+     "high": 0.5953945622130072,
+     "people": 29
+    },
+    "from_piece_to_piece_within_a_person": {
+     "value": 0.27357288589626894,
+     "low": -0.004359362566170996,
+     "high": 0.44055951619501266,
+     "people": 31
+    }
+   }
+  },
+  "eye pixels and network": {
+   "across": {
+    "everyone": {
+     "value": -0.2756598240469208,
+     "low": -0.6380474251504467,
+     "high": 0.12046478971940992,
+     "people": 32
+    },
+    "shared": "no",
+    "if_the_shift_were_the_same": 0.8972872710495033,
+    "without_the_four": {
+     "value": -0.24192665571975916,
+     "low": -0.6423683461881263,
+     "high": 0.22091392437958784,
+     "people": 28
+    },
+    "at_the_dots_at_the_end": {
+     "value": 0.247783251231527,
+     "low": -0.16852569948825724,
+     "high": 0.6052927924606221,
+     "people": 29
+    },
+    "from_piece_to_piece_within_a_person": {
+     "value": -0.051683476496634066,
+     "low": -0.2746215897505692,
+     "high": 0.1280181349249435,
+     "people": 32
+    },
+    "with_the_eye_tracker_corrected": {
+     "value": -0.4230205278592375,
+     "low": -0.7205985564234412,
+     "high": -0.027765748230931392,
+     "people": 32
+    }
+   },
+   "down": {
+    "everyone": {
+     "value": 0.12390029325513194,
+     "low": -0.3078374018842894,
+     "high": 0.529344536024453,
+     "people": 32
+    },
+    "shared": "unclear",
+    "if_the_shift_were_the_same": 0.7685709235429918,
+    "without_the_four": {
+     "value": 0.09031198686371099,
+     "low": -0.3853080499174349,
+     "high": 0.5119844428857959,
+     "people": 28
+    },
+    "at_the_dots_at_the_end": {
+     "value": -0.14729064039408865,
+     "low": -0.5523754343321177,
+     "high": 0.27818438952905306,
+     "people": 29
+    },
+    "from_piece_to_piece_within_a_person": {
+     "value": -0.17667646490222993,
+     "low": -0.34663299573067746,
+     "high": 0.20696096203144415,
+     "people": 31
+    }
+   }
+  }
+ },
+ "warning": {
+  "alone": {
+   "one_tracker_alone": {
+    "value": 0.670120320855615,
+    "low": 0.3275821268190881,
+    "high": 0.9031751402345959,
+    "people": 33
+   }
+  },
+  "landmarks and eye pixels": {
+   "one_tracker_alone": {
+    "value": 0.670120320855615,
+    "low": 0.3275821268190881,
+    "high": 0.9031751402345959,
+    "people": 33
+   },
+   "difference_between_the_two": {
+    "mean": 0.11039498854474794,
+    "low": 0.07862888285668232,
+    "high": 0.14809674969282738,
+    "people": 33
+   },
+   "difference_and_error": {
+    "value": 0.34391711229946526,
+    "low": -0.002684266532865364,
+    "high": 0.6325831436984627,
+    "people": 33
+   },
+   "what_the_second_tracker_adds": {
+    "value": 0.16832812980373302,
+    "low": -0.29586838937880033,
+    "high": 0.549449145968417,
+    "people": 33
+   },
+   "adds": "not shown"
+  },
+  "landmarks and network": {
+   "one_tracker_alone": {
+    "value": 0.670120320855615,
+    "low": 0.3275821268190881,
+    "high": 0.9031751402345959,
+    "people": 33
+   },
+   "difference_between_the_two": {
+    "mean": 0.08199871661658557,
+    "low": 0.05434403782622304,
+    "high": 0.1151413724414947,
+    "people": 33
+   },
+   "difference_and_error": {
+    "value": 0.7205882352941178,
+    "low": 0.4159381335689129,
+    "high": 0.9054917823825386,
+    "people": 33
+   },
+   "what_the_second_tracker_adds": {
+    "value": 0.4337199864290718,
+    "low": -0.004834219664650475,
+    "high": 0.7647363274133284,
+    "people": 33
+   },
+   "adds": "not shown"
+  }
+ },
+ "frames_with_an_eye_that_has_no_size": 17
+}
