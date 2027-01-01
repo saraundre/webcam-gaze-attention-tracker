@@ -1,6 +1,6 @@
 """Figures of the paper from the saved results.
 
-    python -m video_study.figures test NPZ_FOLDER figures/
+    python -m video_study.figures test NPZ_FOLDER figures/ [--trackers ROWS_FILE]
 """
 
 from __future__ import annotations
@@ -16,6 +16,7 @@ import numpy as np
 from matplotlib import pyplot as plt
 
 from . import study as S
+from . import trackers as T
 
 INK, SOFT, GRID, AXIS, MAIN, REST, WARM = "#191919", "#666666", "#e7e7e7", "#c2c2c2", "#257de0", "#9c9c9c", "#d9622b"
 
@@ -141,11 +142,40 @@ def repair(people: list[dict], result: dict, path: Path) -> None:
     _save(figure, path)
 
 
+def same_people(rows: dict, result: dict, path: Path) -> None:
+    """Each person's average sideways offset with our tracker against that with another one, in cm of true gaze."""
+    offset = {k: {n: np.mean(list(v.values())) / result[k]["across"]["slope"]["mean"] for n, v in T.middles(rows[k], 0).items()} for k in (T.LANDMARKS, T.PIXELS, T.NETWORK)}
+    first, errors = offset.pop(T.LANDMARKS), T.left_errors(rows[T.LANDMARKS])
+    worst = sorted(errors, key=lambda n: -errors[n])[: T.LARGEST]
+    reach = 1.1 * max(abs(v) for d in (first, *offset.values()) for v in d.values())
+    figure, axes = plt.subplots(1, 2, figsize=(7.1, 3.9), sharey=True)
+    for axis, name, d in zip(axes, ("Eye pixels", "Neural network"), offset.values()):
+        axis.axhline(0, color=AXIS, lw=1)
+        axis.axvline(0, color=AXIS, lw=1)
+        axis.plot([-reach, reach], [-reach, reach], color=REST, lw=1, ls=(0, (4, 3)))
+        for few, colour in ((False, MAIN), (True, WARM)):
+            group = [n for n in first if n in d and (n in worst) == few]
+            label = "The four people with the largest errors with our program" if few else f"The other {len(group)} people"
+            axis.scatter([first[n] for n in group], [d[n] for n in group], s=46, color=colour, edgecolor="white", lw=1, zorder=3, label=label)
+        axis.set_xlim(-reach, reach)
+        axis.set_ylim(-reach, reach)
+        axis.set_aspect("equal")
+        axis.set_xticks([-5, 0, 5])
+        axis.set_yticks([-5, 0, 5])
+        _clean(axis, "both")
+        _label(axis, name, "Shift with our program (cm)", "Shift with the other tracker (cm)" if axis is axes[0] else None)
+    handles, labels = axes[0].get_legend_handles_labels()
+    figure.tight_layout()
+    figure.legend(handles, labels, loc="upper center", ncol=2, frameon=False, fontsize=9.5, bbox_to_anchor=(0.5, 0.02))
+    _save(figure, path)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("step", choices=("tune", "test"))
     parser.add_argument("folder", type=Path, help="folder with the npz files and the rows written by the study")
     parser.add_argument("out", type=Path)
+    parser.add_argument("--trackers", type=Path, help="the rows written by video_study.trackers test")
     args = parser.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
     result = json.loads((S.RESULTS / f"dwell_{args.step}.json").read_text(encoding="utf-8"))
@@ -155,6 +185,9 @@ def main() -> None:
     agreement(people, args.out / "dwell_agreement.png")
     error_bars(people, result["choices"], args.out / "dwell_error_bars.png")
     repair(people, result, args.out / "dwell_repair.png")
+    if args.trackers:
+        rows = json.loads(args.trackers.read_text(encoding="utf-8"))
+        same_people(rows, json.loads((S.RESULTS / "trackers.json").read_text(encoding="utf-8")), args.out / "dwell_other_trackers.png")
 
 
 if __name__ == "__main__":

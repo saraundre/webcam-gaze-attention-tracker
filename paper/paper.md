@@ -2,17 +2,17 @@
 
 **Sara Sajid Undre**
 
-December 2026
+January 2027
 
 ## Abstract
 
-Webcam eye tracking is often used to say what share of the time a person looked at one part of a page, the dwell share. Its accuracy is reported in centimetres or degrees, which does not tell a reader how far off such a share is. We measured this error against an infrared eye tracker. The webcam's share for the left half of the screen was off by 8.4 percentage points on average (95% interval 5.5 to 11.7) and for the top half by 21.4 points (17.0 to 26.0). A longer recording removed only part of the left error.
+Webcam eye tracking is often used to say what share of the time a person looked at one part of a page, the dwell share. Its accuracy is reported in centimetres or degrees, which does not tell a reader how far off such a share is. We measured this error against an infrared eye tracker, first for our own open program and then for two other kinds of tracker on the same videos.
 
-In a public dataset, 51 people read search results and wrote answers while both devices recorded them at the same time. Our own open program calculated the gaze from the webcam video. It was set up for each person with nine dots at known places, the calibration. We fixed our choices on 15 people before we analysed the others; 33 of the other 36 had usable data (214 pieces of reading or writing, 321 minutes in all).
+In a public dataset, 51 people read search results and wrote answers while a webcam and the infrared eye tracker recorded them at the same time. Each tracker was set up for each person with nine dots at known places, the calibration. We fixed our choices on 15 people before we analysed the others; 33 of the other 36 had usable data (214 pieces of reading or writing, 321 minutes in all).
 
-The errors were uneven: for the left half the median person was off by 4.9 points, and four people were off by 25 to 39. More than half of the average left error was a sideways shift that a person kept through the session; without those four people it was about two fifths. From 10 to 320 seconds of recording the left error fell by 1.9 points, about a quarter, in the 23 people with enough data. A 95% error bar that treats every gaze point as a new error missed the eye tracker's value in 154 of 214 cases, and in 129 when it was centred on the webcam's share. A bar of 26 points in each direction for everybody missed 18, and 17 of these came from the four people.
+With our program the share of the left half of the screen was off by 8.4 percentage points on average (95% interval 5.5 to 11.7) and that of the top half by 21.4 points (17.0 to 26.0). The errors were uneven: for the left half the median person was off by 4.9 points, and four people were off by 25 to 39. More than half of the average left error was a sideways shift that a person kept through the session; without those four people it was about two fifths. From 10 to 320 seconds of recording the left error fell by only about a quarter, in the 23 people with enough data. A 95% error bar that treats every gaze point as a new error missed the eye tracker's value in 154 of 214 cases. We could not show that the calibration tells whose error will be large, or that showing the dots again at the end repairs the share.
 
-We could not show that the calibration tells whose error will be large. Showing the dots again at the end changed the average left error by -0.8 points (-2.3 to 0.7). There is room for a better repair: when each person's shift was taken away with the help of the eye tracker, the error fell to 3.7 points. Dwell time from a webcam should be reported with an error bar for the session, and a long recording should not be taken as a sign of a precise one.
+A tracker that learns from the pixels of the eyes, as the program WebGazer does, was about as far off (9.6 points, 7.1 to 12.6). It had a lasting shift too, but mainly in other people. A public neural network that reads the whole face was off by 2.7 points (2.0 to 3.6) for the left half and by 13.7 (8.5 to 20.1) for the top half. With each of the three, more error was left after 320 seconds than independent misses would leave. Dwell time from a webcam should be reported with the program that made it and with an error bar for the session, and a long recording should not be taken as a sign of a precise one.
 
 ## 1. Introduction
 
@@ -42,7 +42,7 @@ How wrong can such a number be? Answering this needs a second, better eye tracke
 
 The usual measure of an eye tracker's quality is the distance between the estimated and the true gaze point [4]. It does not translate into an error of the share, for two reasons. An estimate that is 5 cm off, about a tenth of the width of a 24-inch screen, does no harm in the middle of a large area and a lot of harm near its border. And the same distance can leave a share almost right or make it wrong, depending on whether the error lasts, as Figure 1 shows. If part of the error stays the same for the whole session, more data only make a wrong number look certain.
 
-So we ask how far off a dwell share from a webcam is, how much of the error lasts, whether the calibration can warn of the error, and whether dots at the end can repair it.
+So we ask how far off a dwell share from a webcam is, how much of the error lasts, whether the calibration can warn of the error, and whether dots at the end can repair it. Then we ask which of this belongs to our program, and run two other kinds of tracker on the same videos.
 
 ### What is known
 
@@ -71,13 +71,15 @@ Here both trackers ran at the same moments, so the error of a share can be measu
 - whether the calibration tells which person's share will be far off;
 - whether showing the calibration dots again at the end repairs the shares.
 
+The same videos can be read by any program. So we also show how the error and the lasting shift change when the program is changed and everything else stays the same.
+
 ## 2. Data
 
 We used a public set of recordings and collected no new data.
 
 **Eye of the Typer** [10] is a public dataset of 51 people, 27 on a laptop and 24 on a desktop PC with a 24-inch screen. A webcam recorded them at 640 x 480 while a Tobii Pro X3-120 infrared eye tracker measured their gaze 120 times a second. Each person clicked on nine dots at the start. They then worked on four questions: they looked through a page of search results, opened pages, and wrote an answer. At the end they watched the nine dots again. In our test group a median of 17 minutes lay between the two sets of dots (9 to 30).
 
-**Split.** If the same people are used for choosing the settings and for judging the result, the result looks better than it is. So the people were divided. Fifteen people were used for all choices. Two of them were the first files opened, and 13 were drawn at random within computer type. The other 36 were analysed after the choices had been written down and saved in the project's version history.[^plan] Results marked † come from analyses that were added after the main results were known.
+**Split.** If the same people are used for choosing the settings and for judging the result, the result looks better than it is. So the people were divided. Fifteen people were used for all choices. Two of them were the first files opened, and 13 were drawn at random within computer type. The other 36 were analysed after the choices had been written down and saved in the project's version history.[^plan] Results marked † come from analyses that were added after the main results were known. The comparison with two other trackers (question 7 below) was also added then, but its rules were written down before any gaze point of these trackers had been calculated. Its results carry no †, except where they go beyond those rules.
 
 **Pieces and averages.** A *piece* is one person, one question and one phase (reading or writing) with at least 20 seconds in which both trackers have a gaze point on the screen. Reading for a question and writing its answer are two *tasks*, so there are eight tasks and at most eight pieces per person. Dwell shares are calculated for each piece. The pieces of a person are averaged first, and then the people, so that everybody counts the same.
 
@@ -85,7 +87,7 @@ We used a public set of recordings and collected no new data.
 
 **People left out.** Of the 15, one had an eye tracker with an error of about 4 cm at the dots and one had no eye-tracker data during the tasks. Of the 36, three were left out before any webcam result was calculated: the eye tracker did not record during the tasks (P_33), every task was shorter than 20 seconds (P_55), or the eye tracker had an error of 7.9 cm at the last dots (P_61). The limit was 3 cm. This leaves 33 people, 17 on laptops and 16 on PCs, with 214 pieces.
 
-**How good is the reference?** We treat the infrared eye tracker as the truth, so its own error has to be much smaller than the webcam's. The eye tracker's own error at the dots was 1.1 cm at the start and 1.2 cm at the end (medians). On the same dots at the end the webcam was off by 5.1 cm† (median), about four times as much. During the tasks the webcam's point was on average 5.5 cm (4.7 to 6.5) from the eye tracker's. The eye tracker is not the source of the lasting shift reported below. Its own sideways offset at the first dots was -0.1 cm (-0.2 to 0.04), differed little between people (standard deviation 0.4 cm, against 2.6 cm for the webcam's shift in the tasks) and showed no clear relation to the webcam's shift (correlation -0.09, -0.48 to 0.31).†
+**How good is the reference?** We treat the infrared eye tracker as the truth, so its own error has to be much smaller than the webcam's. The eye tracker's own error at the dots was 1.1 cm at the start and 1.2 cm at the end (medians). On the same dots at the end the webcam was off by 5.1 cm† (median), about four times as much. (For the neural network of section 4.9 the two are much closer; see there.) During the tasks the webcam's point was on average 5.5 cm (4.7 to 6.5) from the eye tracker's. The eye tracker is not the source of the lasting shift reported below. Its own sideways offset at the first dots was -0.1 cm (-0.2 to 0.04), differed little between people (standard deviation 0.4 cm, against 2.6 cm for the webcam's shift in the tasks) and showed no clear relation to the webcam's shift (correlation -0.09, -0.48 to 0.31).†
 
 **Time.** Both devices note the time of every measurement. If their clocks disagree, the gaze of different moments is compared. The webcam's time stamps were too early compared with the eye tracker's, by 0.43 seconds on laptops and 0.08 seconds on PCs. This was measured on the first group and corrected with one value for each type of computer. The lag was nearly the same for everyone with the same type of computer, on the dots and in the tasks.
 
@@ -93,7 +95,7 @@ We used a public set of recordings and collected no new data.
 
 ### 3.1 From a webcam frame to a dwell share
 
-We used our own open program. It goes from a *frame*, a single picture of the webcam's video, to the error of a dwell share in six steps (Figure 2).
+Questions 1 to 6 below are about our own open program. It goes from a *frame*, a single picture of the webcam's video, to the error of a dwell share in six steps (Figure 2).
 
 1. **Find the face.** MediaPipe, a free program from Google, finds 478 points on the face in every frame, among them the corners of the eyes, the lids and the irises [11].
 2. **Reduce it to five numbers.** Most of these points say little about the gaze. Five numbers are taken from them: how far the iris sits across the eye, how far down it sits, how far the lids are open, and how far the head is turned sideways and up or down. The first three are measured in both eyes and averaged. They are given as a part of the eye's width, so that they hardly change when the person sits closer to the camera.
@@ -136,8 +138,20 @@ Among many comparisons, some look good by chance alone. So one comparison was na
 | 4. Does a longer recording help? | Error for stretches of 10 to 320 seconds |
 | 5. Is a group average safe? | Webcam's share minus the eye tracker's, with its sign |
 | 6. Do dots at the end repair the shares? | Change of the error when the calibration uses both sets of dots |
+| 7. Is the lasting error a fault of our program? | Error and lasting shift of two other trackers on the same videos (section 3.4) |
 
 Question 2 is there because a measurement is of use only if it beats a guess made without it. The guess is the average share of the other people in the same task, measured by the infrared tracker. It is hard to beat, because it rests on infrared data that a webcam user would not have. The second guess is an equal split, 50% for each half.
+
+### 3.4 Two other trackers on the same videos
+
+Questions 1 to 6 rest on one program, so the lasting shift could be a fault of that program. To find out, we ran two other kinds of tracker on the same videos. They get the same frames and the same nine dots, and the same code does all steps after the gaze points.
+
+- **Eye pixels.** This tracker works like WebGazer [22], a widely used free program. It does not measure the iris. It shrinks the picture of each eye to 10 by 6 grey pixels, and the 120 grey values go into the ridge regression in place of our five numbers. We rebuilt this part in Python and checked it against WebGazer's own functions. This is not a test of WebGazer, which goes on learning from clicks and cursor movements while a person works.
+- **Neural network.** A neural network is a program that has learned its task from a very large number of examples. UniGaze [23] was trained by its authors on pictures of faces, among them five collections in which the direction of the gaze is known. Ours is not one of them. It reads the direction of the gaze from the picture of the whole face, after the face has been turned upright and brought to a standard distance [24]. We used it unchanged. A ridge regression on the nine dots leads from its output to the place on the screen.
+
+All three trackers use MediaPipe to find the face and the eyes. How strongly the ridge holds the weights down was chosen on the first group, and for the network also the form of its output. Our program kept its setting. Each tracker first had to show on the first group that it follows the gaze at all, and all three did: sideways, their gaze points and those of the eye tracker had average correlations of 0.90 to 0.97.
+
+**How a lasting shift is measured.** For each piece we take how far the webcam's estimate lies to one side when the eye tracker's gaze is at the middle of the screen. This is the place that decides a left share. The distance is given in cm of true gaze, so that trackers that show a movement too small can be compared with others. A border that is 1 cm off changes a left share by about 3 points in these recordings. The size of the lasting shift is how much this distance differs between people (standard deviation), after the changes between a person's own pieces have been taken out. By the rule set beforehand, a tracker has a lasting shift that matters if the whole 95% interval lies above 1 cm, and it does not if the whole interval lies below. An interval that holds 1 cm leaves the question open. A rank correlation over people then tells whether two trackers have the shift in the same people.
 
 ## 4. Results
 
@@ -167,7 +181,7 @@ Halves are the easiest case. Real studies use smaller areas, and there the error
 
 *In percentage points of the time. The last column adds up the time that the webcam's shares would have to move between areas to match the eye tracker's.*
 
-The distance between the estimated and the true point grew during the session, as others found with this dataset [10, 18]. It was 4.4 cm (3.9 to 5.0) for dots left out of the calibration at the start and 5.9 cm (5.0 to 6.9) for the dots at the end.† Measured against the eye tracker, the error during the dots at the end was 6.3 cm (5.4 to 7.2). The authors of the dataset report 12.2 cm for the program WebGazer in the same part of the session [10], about twice as much. The comparison is rough, because the people included, the correction of the time stamps and the way of averaging differ.
+The distance between the estimated and the true point grew during the session, as others found with this dataset [10, 18]. It was 4.4 cm (3.9 to 5.0) for dots left out of the calibration at the start and 5.9 cm (5.0 to 6.9) for the dots at the end.† Measured against the eye tracker, the error during the dots at the end was 6.3 cm (5.4 to 7.2). The authors of the dataset report 12.2 cm for the program WebGazer in the same part of the session [10], about twice as much. The comparison is rough, because the people included, the correction of the time stamps and the way of averaging differ. It does not show that our five numbers are better than WebGazer's eye pixels: our own version of the eye pixels (section 3.4) missed the dots at the end by 5.4 cm (4.7 to 6.3), about as much as our program.
 
 ![Share of time by eye tracker and webcam](../figures/dwell_agreement.png)
 
@@ -268,9 +282,41 @@ Four of the 33 people had left errors of 25 to 39 points. In all four the webcam
 
 The lasting shift is there without them, in a weaker form. It then makes up about two fifths of the average error, and with them more than half. The error of the group average is no longer clear without them.
 
+### 4.9 The same videos with two other trackers
+
+| | Our program | Eye pixels | Neural network |
+|---|---|---|---|
+| Error of the left share (points) | 8.4 (5.5 to 11.7) | 9.6 (7.1 to 12.6) | 2.7 (2.0 to 3.6) |
+| Difference from our program (points) | | 1.2 (-2.3 to 4.4) | -5.7 (-8.8 to -3.0) |
+| Left error of the median person (points) | 4.9 | 6.3 | 2.1 |
+| Error of the top share (points) | 21.4 (17.0 to 26.0) | 22.3 (17.5 to 27.6) | 13.7 (8.5 to 20.1) |
+| Lasting sideways shift (cm) | 2.7 (1.8 to 3.5) | 2.7 (1.8 to 3.4) | 0.9 (0.7 to 1.1) |
+| Is it larger than 1 cm? | yes | yes | open |
+| Left error at 320 seconds beyond what independent misses would leave (points) | 4.9 (2.8 to 7.7) | 5.8 (3.0 to 9.0) | 1.5 (0.8 to 2.3) |
+
+*The same 33 people and 214 pieces for each tracker. The lasting shift needs at least two usable pieces per person (32 people), the last row at least 320 seconds (23 people).*
+
+**The eye pixels have the same problem, in other people.** This tracker was about as far off as our program, and it has a lasting shift too. So the lasting shift is not a fault of our program alone. But it is mainly found in other people (Figure 7, left): the rank correlation between the shifts of the two trackers was 0.00 (-0.39 to 0.38). If each person had the same shift with both, it would be about 0.93. Changing the program moves the shift to other people. Of the four people with very large errors, two were off by only 3 and 6 points with the eye pixels, and the other two by 22 and 38.†
+
+**The neural network cut the error to a third.** It was closer to the truth than our program for 28 of the 33 people.† The four people who were off by 25 to 39 points with our program were off by 1 to 7 points with the network.† One person was off by more than 10 points on average, and seven were with our program.† The network clearly beat the average of other people, which our program could not show for the left half: by 7.4 points for the left half (5.5 to 9.9) and by 13.1 for the top half (8.2 to 17.6). For smaller areas it was better as well. With nine fields it put 18.7% of the time (14.1 to 24.6) into a wrong field, and our program 33.5%.† The average of the group was close for the left half (-0.9 points, -2.0 to 0.3), but the top half came out 8.2 points too high (2.1 to 15.7).
+
+Whether the network has a lasting shift that matters stays open, because the interval holds 1 cm. Something lasts with the network too. Its left error fell from 3.2 points at 10 seconds to 2.2 at 320, and that is 1.5 points more than independent misses would leave. People with a larger shift to the right with our program tended to have one with the network as well (rank correlation 0.41, 0.05 to 0.70). On the dots at the end, where no eye tracker is needed, this relation was not clear (0.34, -0.06 to 0.67).
+
+![Shift of each person with our program and with the other trackers](../figures/dwell_other_trackers.png)
+
+*Figure 7. Average sideways shift of each person at the middle of the screen, in cm of true gaze; above zero means too far to the right. Each point is one person. On the dashed line both trackers have the same shift. Left: the eye pixels have shifts of a similar size in other people. Right: the network's shifts are mostly close to zero, also for the four people with the largest errors with our program.*
+
+**Close to what the eye tracker can measure.** At the dots at the end the network missed by 2.0 cm on average (1.7 to 2.4), and the infrared eye tracker itself missed the same dots by 1.5 cm (1.3 to 1.7).† (The network has an advantage here, because it was calibrated on dots at the same places.) So a part of the network's 2.7 points is the eye tracker's own error. Correcting the eye tracker by its sideways offset at the first dots changed little: the network's error became 2.4 points (1.7 to 3.1).†
+
+**Two trackers as a warning?** If two trackers give different shares for a person, at least one of them is wrong. The difference between our program and the network did go with the error of our program (rank correlation 0.72, 0.42 to 0.90). But a left share far below that of the others is a warning already (section 4.4). We could not show that a second tracker adds to this: what was left of the relation was 0.43 (-0.005 to 0.77) for the network and 0.17 (-0.30 to 0.55) for the eye pixels.
+
+Two more versions were calculated as a description. The average of the gaze points of all three trackers was off by 4.1 points (2.8 to 5.8), more than the network alone. The eye pixels with WebGazer's own setting of the regression were off by 10.0 points (7.2 to 13.5).
+
 ## 5. Discussion
 
-Kosel and colleagues concluded from separate sessions and a simulation that an offset of the person limits the webcam [9]. Our two trackers ran at the same moments and show this offset directly. Its sideways part lasted through many minutes of work and made up more than half of the average error of a left share, or about two fifths without the four people with very large errors. The left share of the other 29 people was off by 5.3 points on average. Up and down, taking the shift away lowered the error only from 21.4 to 16.0 points.
+Kosel and colleagues concluded from separate sessions and a simulation that an offset of the person limits the webcam [9]. Our webcam and eye tracker ran at the same moments and show this offset directly. With our program its sideways part lasted through many minutes of work and made up more than half of the average error of a left share, or about two fifths without the four people with very large errors. The left share of the other 29 people was off by 5.3 points on average. Up and down, taking the shift away lowered the error only from 21.4 to 16.0 points.
+
+The offset does not belong to the person alone. With the eye pixels it was about as large on average and mainly in other people. So a person who gives poor data with one program may give good data with another, and leaving such people out of a study says something about the program as well. Where the shift comes from we cannot tell. Both trackers learn all they know about a person from nine short looks at the dots. The network starts with what it learned from many other faces, and that may be why it needs less from the nine dots.
 
 On one point our result differs from theirs. In their data, differences between people did not agree between the two systems (correlations of at most 0.23). Here the order of the people within a task agreed fairly well (rank correlations from 0.53 to 0.89), as in the simultaneous recordings of Mathema and colleagues [16]. A correct order does not mean a correct share.
 
@@ -280,21 +326,22 @@ The dots at the end brought no clear gain, but they are not the repair that Kose
 
 **What this means in practice**
 
+- *Choose the program with care, and name it.* On the same videos the left share was off by 8.4 points with our program and by 2.7 with a public neural network. Recording 32 times as long lowered the error of our program by 1.9 points. The network needs more computing: on a small graphics card (GTX 1650) it read about 27 pictures a second. We ran it on stored videos, after the session.
 - *Give one error for the session.* The number of gaze points says little about how certain a share is. An interval that shrinks with the square root of the number of points will be too narrow.
-- *Expect wide bars.* With this method, 26 points in each direction held the left share nearly always for 29 people and mostly failed for four, and we could not show that the calibration tells beforehand who they are. The left share of one person can tell "nearly always left" from "half and half", and little more.
-- *Compare areas side by side.* One above the other, the error was 21.4 points in place of 8.4.
+- *Expect wide bars with a simple tracker.* With our program, 26 points in each direction held the left share nearly always for 29 people and mostly failed for four, and we could not show that the calibration tells beforehand who they are. The left share of one person can then tell "nearly always left" from "half and half", and little more. For the network we did not test error bars.
+- *Compare areas side by side.* One above the other, the error was 21.4 points in place of 8.4 with our program, and 13.7 in place of 2.7 with the network.
 - *Do not take a good calibration as proof of a good session.*
 - *Report a simple guess next to it,* such as the average of other people in the same task, so that readers can see what the webcam adds.
 
-**Limits.** This is one webcam method with nine calibration dots. Newer methods report smaller distances from the true point [15, 19]. Whether their errors last as long has to be measured for each of them. Four of the 33 people weigh heavily in the averages (section 4.8), so the size of the average may differ clearly in a new group. The recordings come from one laboratory and from the screens and webcams of 2017. The tasks led people to look mostly left, so shares below 50% are rare for the left half. The eye tracker has an error of its own, about a quarter of the webcam's. The main results are for halves of the screen; smaller areas have larger errors (section 4.1). Several explanations above come from analyses made after the main results were known. They are marked †.
+**Limits.** Three programs were tested, all with nine calibration dots and all with the face found by MediaPipe. The error bars and the dots at the end were tested with our program only. Commercial systems report small distances from the true point as well [15, 19]. Whether their errors last has to be measured for each of them. Four of the 33 people weigh heavily in the averages of our program (section 4.8), so the size of the average may differ clearly in a new group. The recordings come from one laboratory and from the screens and webcams of 2017. The tasks led people to look mostly left, so shares below 50% are rare for the left half. The eye tracker has an error of its own, about a quarter of our program's and not much smaller than the network's (section 4.9). The main results are for halves of the screen; smaller areas have larger errors (section 4.1). Several explanations above come from analyses made after the main results were known. They are marked †.
 
 ## 6. Conclusion
 
-A webcam can follow the gaze from side to side well and still get the dwell time wrong, because a sideways shift stays with the person through the session. The median person's left share was off by 4.9 points, and four of 33 people were off by 25 to 39. Recording for 320 seconds in place of 10 removed about a quarter of the error. The calibration gave no clear warning of a large error, and dots at the end gave no clear repair. A webcam's dwell time needs one error bar for the whole session, however long the recording is.
+A webcam tracker can follow the gaze from side to side well and still get the dwell time wrong, because a sideways shift stays with the person through the session. With our program the median person's left share was off by 4.9 points, and four of 33 people were off by 25 to 39. Recording for 320 seconds in place of 10 removed about a quarter of the error. The calibration gave no clear warning of a large error, and dots at the end gave no clear repair. A tracker that learns from eye pixels had a lasting shift as well, mainly in other people. A public neural network cut the error of the left share from 8.4 to 2.7 points on the same videos. So the program matters a great deal, and a webcam's dwell time needs the name of the program and one error bar for the whole session, however long the recording is.
 
 ## Data and code
 
-The dataset is available from its authors at [webgazer.cs.brown.edu/data](https://webgazer.cs.brown.edu/data/). The program, the plan with all changes, the code of the analysis and the results are at [github.com/saraundre/webcam-gaze-attention-tracker](https://github.com/saraundre/webcam-gaze-attention-tracker): `paper/STUDY_PLAN.md`, `video_study/`, `results/dwell_test.json` (planned), `results/dwell_extra.json` (marked † here) and `results/click_check.json`. No picture and no gaze data of any person are included.
+The dataset is available from its authors at [webgazer.cs.brown.edu/data](https://webgazer.cs.brown.edu/data/). The program, the plan with all changes, the code of the analysis and the results are at [github.com/saraundre/webcam-gaze-attention-tracker](https://github.com/saraundre/webcam-gaze-attention-tracker): `paper/STUDY_PLAN.md`, `video_study/`, `results/dwell_test.json` (planned), `results/dwell_extra.json` (marked † here), `results/click_check.json`, and for the other trackers `results/tracker_choices.json`, `results/trackers.json` and `results/trackers_extra.json` (marked †). The neural network is available from its authors at [github.com/ut-vision/UniGaze](https://github.com/ut-vision/UniGaze) for non-commercial use. No picture and no gaze data of any person are included.
 
 An AI assistant (Claude, Anthropic) helped with the code, the analysis and the text. The author is responsible for the content.
 
@@ -321,5 +368,8 @@ An AI assistant (Claude, Anthropic) helped with the code, the analysis and the t
 19. Belopolsky, A. V., & Perdreau, F. (2026). How well does webcam eye tracking work "in the wild"? A large-scale validation of Chiasm and a comparison with WebGazer. *arXiv.* [arxiv.org/abs/2611.04946](https://arxiv.org/abs/2611.04946)
 20. Hornof, A. J., & Halverson, T. (2002). Cleaning up systematic error in eye-tracking data by using required fixation locations. *Behavior Research Methods, Instruments, & Computers, 34*(4), 592-604. [doi.org/10.3758/BF03195487](https://doi.org/10.3758/BF03195487)
 21. Serrano-Carot, M., Angele, B., Xu, H., & Vasilev, M. R. (2026). Webcams can be used to study eye movements during reading. *Behavior Research Methods, 58*, 331. [doi.org/10.3758/s13428-026-03199-3](https://doi.org/10.3758/s13428-026-03199-3)
+22. Papoutsaki, A., Sangkloy, P., Laskey, J., Daskalova, N., Huang, J., & Hays, J. (2016). WebGazer: Scalable webcam eye tracking using user interactions. *Proceedings of the Twenty-Fifth International Joint Conference on Artificial Intelligence*, 3839-3845. [ijcai.org/Proceedings/16/Papers/540.pdf](https://www.ijcai.org/Proceedings/16/Papers/540.pdf)
+23. Qin, J., Zhang, X., & Sugano, Y. (2026). UniGaze: Towards universal gaze estimation via large-scale pre-training. *Proceedings of the IEEE/CVF Winter Conference on Applications of Computer Vision*, 5809-5820. [doi.org/10.1109/WACV61042.2026.00563](https://doi.org/10.1109/WACV61042.2026.00563)
+24. Zhang, X., Sugano, Y., & Bulling, A. (2018). Revisiting data normalization for appearance-based gaze estimation. *Proceedings of the 2018 ACM Symposium on Eye Tracking Research & Applications*, 12:1-12:9. [doi.org/10.1145/3204493.3204548](https://doi.org/10.1145/3204493.3204548)
 
-[^plan]: The plan was changed before the 36 people were analysed. After two people of the first group had been seen, questions 4 and 5 and two kinds of error bar were added; after three, question 6. After the results of the whole first group, four things were set: the rule for the size of the bars, the extra percentage point on each side, one time correction for each type of computer, and the main comparisons. For question 3 the main comparison became the bar with the same calibration error for everybody, in place of the one-size bar, because it is the stricter test of the calibration. A third planned way to use the dots at the end, subtracting the shift gradually over time, was not calculated. The analysis of the 36 people was run three times: first in full, then to add the degrees for two people whose distance from the screen was not recorded, and then after an error in the code was corrected (section 4.6). Later a question about mouse clicks was added and dropped after a check on the first group (section 5). `paper/STUDY_PLAN.md` lists the changes and their reasons.
+[^plan]: The plan was changed before the 36 people were analysed. After two people of the first group had been seen, questions 4 and 5 and two kinds of error bar were added; after three, question 6. After the results of the whole first group, four things were set: the rule for the size of the bars, the extra percentage point on each side, one time correction for each type of computer, and the main comparisons. For question 3 the main comparison became the bar with the same calibration error for everybody, in place of the one-size bar, because it is the stricter test of the calibration. A third planned way to use the dots at the end, subtracting the shift gradually over time, was not calculated. The analysis of the 36 people was run three times: first in full, then to add the degrees for two people whose distance from the screen was not recorded, and then after an error in the code was corrected (section 4.6). Later a question about mouse clicks was added and dropped after a check on the first group (section 5). It is question 7 in the plan, so question 7 of this paper is question 8 there. `paper/STUDY_PLAN.md` lists the changes and their reasons.
