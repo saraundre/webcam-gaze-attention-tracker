@@ -368,3 +368,26 @@ ridge 1 for our tracker, the setting it has. All trackers passed the entry check
 | Eye pixels | 5.6 cm | 18.3 cm | 0.90 | 1.00 |
 | Eye pixels, WebGazer's setting | 5.5 cm | 18.3 cm | 0.90 | 1.01 |
 | Network | 1.4 cm | 18.3 cm | 0.97 | 0.99 |
+
+**Result on the 33 people, 1 January 2027, 12:50** (`results/trackers.json`; one run, 214 pieces). The rules
+above, applied as they stand:
+
+| | Our tracker | Eye pixels | Network |
+|---|---|---|---|
+| Error of the left share, points | 8.4 (5.5 to 11.7) | 9.6 (7.1 to 12.6) | 2.7 (2.0 to 3.6) |
+| 8a: minus our tracker | | 1.2 (-2.3 to 4.4), no clear difference | -5.7 (-8.8 to -3.0), clearly better |
+| 8b: lasting shift, cm | 2.7 (1.8 to 3.5), yes | 2.7 (1.8 to 3.4), yes | 0.92 (0.65 to 1.14), unclear |
+| Average shift of the estimates over all people, cm | 1.2 (0.2 to 2.2) | 0.7 (-0.3 to 1.6) | 0.2 (-0.2 to 0.5) |
+| 8c: same people as our tracker | | 0.00 (-0.39 to 0.38), no | 0.41 (0.05 to 0.70), yes |
+| 8d: more error than independent misses leave, points | 4.9 (2.8 to 7.7), yes | 5.8 (3.0 to 9.0), yes | 1.5 (0.8 to 2.3), yes |
+| 8e: what the tracker adds to the warning | | 0.17 (-0.30 to 0.55), not shown | 0.43 (-0.005 to 0.77), not shown |
+
+- *Eye pixels:* rule 1. This program has a lasting shift too, so the lasting shift is not a fault of our
+  program alone. It sits mainly in other people, so changing the program moves the shift.
+- *Network:* rule 3. Nothing is said about the size of its lasting shift, because the interval holds 1 cm. The
+  8c value is a description.
+- Rule 4: one yes and one unclear, so each is read by itself and nothing is said about a difference in the
+  lasting shift between them. No sentence about webcam trackers in general.
+- The main-news rule needed a tracker that is clearly better in 8a and gets a no in 8b. The network is clearly
+  better and its 8b is unclear, so the rule is not met. That its error is a third of ours stands by 8a and is
+  reported in the abstract and the conclusion.
