@@ -306,11 +306,12 @@ def main() -> None:
     result["moment_to_moment_correlation"] = {n: S.over_people({k: [float(v[a])] for k, v in follow.items()}) for a, n in enumerate(("across", "down"))}
     pieces = [abs(q["left"]["webcam"] - q["left"]["truth"]) for p in people for q in p["pieces"]]
     result["left_error_of_pieces"] = {str(k): float(np.quantile(pieces, k)) for k in (0.5, 0.9, 0.95)}
-    lines, errors, end_middle = {0: {}, 1: {}}, [], {0: {}, 1: {}}
+    lines, errors, end_middle, screens = {0: {}, 1: {}}, [], {0: {}, 1: {}}, {}
     for person in people:
         p = A.load(folder, person["name"])
         model = fit(*A.calibration_points(p), DEFAULT_FEATURES, DEFAULT_RIDGE)
         end_x, end_y = A.end_points(p)
+        screens[p.name] = p.screen_cm
         for q in A.pieces(p):
             guess, truth = model.predict(p.features[q["rows"]]), p.tobii[q["rows"]]
             for a in (0, 1):
@@ -327,6 +328,7 @@ def main() -> None:
             pieces=int(sum(len(v) for v in offsets)), slope=S.over_people({k: [t[0] for t in v] for k, v in lines[a].items()}),
             size=S.over_people({k: [abs(t[1]) for t in v] for k, v in lines[a].items()}),
             repeatability=with_interval([v for v in offsets if len(v) > 1], repeatability),
+            repeatability_in_cm=with_interval([np.array(v)[:, 1] * screens[k][a] for k, v in lines[a].items() if len(v) > 1], repeatability),
             end_dots_and_tasks=with_interval([(end_middle[a][k], float(np.mean([t[1] for t in v]))) for k, v in lines[a].items() if k in end_middle[a]], correlation),
         )
     result["across"]["offset_at_the_middle"]["correlation_with_error_of_left_share"] = correlation(errors)
